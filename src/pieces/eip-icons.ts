@@ -1,5 +1,5 @@
-// The 26 EIP icons of the blog, as data (spec illustration-pieces, "EIP icons
-// as data"; design §5). Imported once from the published icon files
+// The 27 EIP icons of the blog, as data (spec illustration-pieces, "EIP icons
+// as data"; design §5). The first 26 were imported once from the published icon files
 // (integration-patterns-in-mulesoft/images/icons/eip-*.svg) with every colour
 // replaced by its token; this module is now the source and is edited by hand.
 //
@@ -357,6 +357,27 @@ export const EIP_ICONS: readonly EipIcon[] = [
         n("polygon", { points: "59.00,20.00 51.00,24.96 51.00,15.04", fill: I.iconLine }),
         n("polygon", { points: "59.00,33.00 51.00,37.96 51.00,28.04", fill: I.iconLine }),
       ]),
+    ],
+  },
+  {
+    name: "recipient-list",
+    title: "Recipient List",
+    description: "Icon of the Recipient List pattern: a component whose list sends one message to several outputs. Redrawn from the Enterprise Integration Patterns icon by Gregor Hohpe and Bobby Woolf, enterpriseintegrationpatterns.com, CC BY 4.0.",
+    nodes: [
+      n("rect", { x: "6", y: "4", width: "52", height: "30", rx: "3", fill: C.state.healthy, stroke: C.ink, "stroke-width": "2" }),
+      n("rect", { x: "11", y: "9", width: "15", height: "20", fill: C.white, stroke: C.ink, "stroke-width": "1.5", "stroke-linejoin": "round" }),
+      n("polyline", { points: "14,14 23,14", fill: "none", stroke: C.ink, "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("polyline", { points: "14,19 23,19", fill: "none", stroke: C.ink, "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("polyline", { points: "14,24 23,24", fill: "none", stroke: C.ink, "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("polyline", { points: "26,19.5 42,10", fill: "none", stroke: C.ink, "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("polyline", { points: "26,19.5 42,19.5", fill: "none", stroke: C.ink, "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("polyline", { points: "26,19.5 42,29", fill: "none", stroke: C.ink, "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("polygon", { points: "42.00,7.40 44.60,10.00 42.00,12.60 39.40,10.00", fill: C.ink }),
+      n("polyline", { points: "42,10 58,10", fill: "none", stroke: C.ink, "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("polygon", { points: "42.00,16.90 44.60,19.50 42.00,22.10 39.40,19.50", fill: C.ink }),
+      n("polyline", { points: "42,19.5 58,19.5", fill: "none", stroke: C.ink, "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("polygon", { points: "42.00,26.90 44.60,29.50 42.00,32.10 39.40,29.50", fill: C.ink }),
+      n("polyline", { points: "42,29.5 58,29.5", fill: "none", stroke: C.ink, "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" }),
     ],
   },
   {

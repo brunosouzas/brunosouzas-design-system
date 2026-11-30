@@ -178,11 +178,42 @@ describe("Category icon", () => {
   });
 
   test("One track tone per category", () => {
-    expect([...CATEGORY_ICON_NAMES]).toEqual(["integration", "delivery", "aiEngineering", "personalTools"]);
-    expect(CATEGORY_ICON_NAMES.map((name) => child(root(name), 0).attrs.fill)).toEqual(["#F7C6A1", "#B9DEC3", "#C5CDF2", "#F4DD8E"]);
-    expect(CATEGORY_ICON_NAMES.map((name) => child(root(name), 0).attrs.stroke)).toEqual(["#E3AB84", "#98C6A5", "#A5AEDA", "#DDC46C"]);
+    expect([...CATEGORY_ICON_NAMES]).toEqual(["integration", "delivery", "aiEngineering", "personalTools", "mulesoft", "contributions"]);
+    expect(CATEGORY_ICON_NAMES.map((name) => child(root(name), 0).attrs.fill)).toEqual(["#F7C6A1", "#B9DEC3", "#C5CDF2", "#F4DD8E", "#F7C6A1", "#B9DEC3"]);
+    expect(CATEGORY_ICON_NAMES.map((name) => child(root(name), 0).attrs.stroke)).toEqual(["#E3AB84", "#98C6A5", "#A5AEDA", "#DDC46C", "#E3AB84", "#98C6A5"]);
     expect(child(root("delivery"), 1)).toEqual(brandNotationIcon({ name: "gateToProduction", x: 9, y: 9, scale: 0.5, surface: "light" }).body[0]);
     expect(child(root("aiEngineering"), 1)).toEqual(brandNotationIcon({ name: "contextWindow", x: 9, y: 9, scale: 0.5, surface: "light" }).body[0]);
+  });
+
+  const shapes = (name: "mulesoft" | "contributions") => {
+    const group = root(name);
+    expect(group.attrs["data-piece"]).toBe(`category-icon-${name}`);
+    const glyph = child(group, 1);
+    expect(glyph.attrs).toMatchObject({ transform: "translate(9 9) scale(0.5)", stroke: "none" });
+    return glyph.children.map((node) => (node as SvgNode).attrs);
+  };
+  const ink = tokens.brand.light.text;
+  const line = (d: string, width: number) => ({ d, stroke: ink, "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round", fill: "none" });
+  const ring = (cx: number, cy: number) => ({ cx, cy, r: 5, fill: tokens.brand.light.bg, stroke: ink, "stroke-width": 3.5 });
+
+  test("MuleSoft category icon", () => {
+    expect(shapes("mulesoft")).toEqual([
+      line("M8 12 L24 24 L8 36 M24 24 H40", 4),
+      { cx: 8, cy: 12, r: 5, fill: ink },
+      { cx: 8, cy: 36, r: 5, fill: ink },
+      { cx: 24, cy: 24, r: 7, fill: tokens.brand.light.accent },
+      ring(41, 24),
+    ]);
+  });
+
+  test("Contributions category icon", () => {
+    expect(shapes("contributions")).toEqual([
+      line("M14 14 V34", 4),
+      line("M34 18 C34 30 14 24 14 34", 3.5),
+      ring(14, 10),
+      ring(14, 38),
+      { cx: 34, cy: 13, r: 6, fill: tokens.brand.light.accent },
+    ]);
   });
 
   test("Placed and scaled", () => {
