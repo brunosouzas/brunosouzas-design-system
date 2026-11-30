@@ -471,7 +471,7 @@ export const muleFlow = definePiece<MuleFlowParams>(
 // ---------- EIP icons ----------
 
 export type EipIconParams = { name: string; x: number; y: number; scale?: number };
-/** One of the 26 EIP icons (64x40), placed at (x, y) and scaled; the cover's outline does not leak in. */
+/** One of the 27 EIP icons (64x40), placed at (x, y) and scaled; the cover's outline does not leak in. */
 export const eipIcon = definePiece<EipIconParams>(
   "eipIcon",
   { name: { kind: "enum", required: true, values: EIP_ICON_NAMES }, x: pos(), y: pos(), scale: size() },

@@ -14,7 +14,7 @@ const PUBLISHED_NAMES = [
   "content-enricher", "content-filter", "correlation-identifier", "dead-letter-channel", "event-driven-consumer",
   "guaranteed-delivery", "idempotent-receiver", "invalid-message-channel", "message-expiration", "message-filter",
   "message-translator", "point-to-point-channel", "polling-consumer", "process-manager", "publish-subscribe-channel",
-  "request-reply", "return-address", "scatter-gather", "splitter", "transactional-client",
+  "recipient-list", "request-reply", "return-address", "scatter-gather", "splitter", "transactional-client",
 ];
 
 describe("EIP icons as data", () => {
@@ -43,7 +43,33 @@ describe("EIP icons as data", () => {
   });
 
   test("Unknown icon", () => {
-    expect(() => eipIcon({ name: "message-bus", x: 0, y: 0 })).toThrow(/^eipIcon: name: expected one of aggregator, /);
+    expect(() => eipIcon({ name: "message-bus", x: 0, y: 0 })).toThrow(RangeError);
+    expect(() => eipIcon({ name: "message-bus", x: 0, y: 0 })).toThrow(/^eipIcon: name: expected one of aggregator, .*recipient-list/);
+  });
+
+  test("Recipient List geometry", () => {
+    const [group] = eipIcon({ name: "recipient-list", x: 0, y: 0 }).body;
+    const nodes = group.children as SvgNode[];
+    const shape = nodes.map((node) => [node.tag, node.attrs.points ?? [node.attrs.x, node.attrs.y, node.attrs.width, node.attrs.height].join(" ")]);
+    expect(shape).toEqual([
+      ["rect", "6 4 52 30"],
+      ["rect", "11 9 15 20"],
+      ["polyline", "14,14 23,14"],
+      ["polyline", "14,19 23,19"],
+      ["polyline", "14,24 23,24"],
+      ["polyline", "26,19.5 42,10"],
+      ["polyline", "26,19.5 42,19.5"],
+      ["polyline", "26,19.5 42,29"],
+      ["polygon", "42.00,7.40 44.60,10.00 42.00,12.60 39.40,10.00"],
+      ["polyline", "42,10 58,10"],
+      ["polygon", "42.00,16.90 44.60,19.50 42.00,22.10 39.40,19.50"],
+      ["polyline", "42,19.5 58,19.5"],
+      ["polygon", "42.00,26.40 44.60,29.00 42.00,31.60 39.40,29.00"],
+      ["polyline", "42,29 58,29"],
+    ]);
+    expect(nodes[0].attrs).toMatchObject({ rx: "3", fill: tokens.color.state.healthy, stroke: tokens.color.ink, "stroke-width": "2" });
+    expect(nodes[1].attrs).toMatchObject({ fill: tokens.color.white, stroke: tokens.color.ink, "stroke-width": "1.5" });
+    for (const node of nodes) expect(node.attrs.transform).toBeUndefined();
   });
 
   test("Placed without the outline", () => {
@@ -60,13 +86,15 @@ const found = (icons: readonly { name: string; nodes: readonly SvgNode[] }[]) =>
 
 describe("EIP icons without offset shadows", () => {
   test("No offset shadow", () => {
-    expect(EIP_ICONS).toHaveLength(26);
+    expect(EIP_ICONS).toHaveLength(27);
     expect(found(EIP_ICONS)).toEqual({});
   });
 
   test("Every face kept", () => {
-    expect(EIP_ICONS.map(({ name }) => name)).toEqual(frozenIcons.map(({ name }) => name));
-    EIP_ICONS.forEach((icon, index) => {
+    // `recipient-list` is newer than the frozen 0.14.1 data.
+    const kept = EIP_ICONS.filter(({ name }) => name !== "recipient-list");
+    expect(kept.map(({ name }) => name)).toEqual(frozenIcons.map(({ name }) => name));
+    kept.forEach((icon, index) => {
       const before = frozenIcons[index];
       expect({ title: icon.title, description: icon.description }, icon.name).toEqual({ title: before.title, description: before.description });
       expect(plain(icon.nodes), icon.name).toEqual(before.nodes.filter((_node, i) => !SHADOWS_0_14_1[icon.name].includes(i)));
