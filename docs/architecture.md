@@ -1,0 +1,113 @@
+# Architecture
+
+One token source and a library of pure drawing functions, published as an npm package, plus motion components and animated scenes that stay in this repository. The [README](../README.md) owns usage, commands, the pieces and each scene; [release.md](release.md) owns releases.
+
+## Context
+
+```mermaid
+flowchart LR
+  repo["this repository"]
+  actions["GitHub Actions<br/>CI and release"]
+  npm["npm<br/>@brunosouzas/design-system"]
+  site["brunosouzas.com"]
+  ledger["stackledger"]
+  articles["published articles<br/>(source of on-screen words)"]
+  gfonts["Google Fonts"]
+  media["rendered stills and MP4<br/>(not committed)"]
+
+  articles --> repo
+  repo --> actions
+  actions -->|release.yml, owner approval| npm
+  npm --> site
+  npm --> ledger
+  repo -->|npm run render, stills| media
+  gfonts -->|at render time| media
+```
+
+## How the parts depend on each other
+
+```mermaid
+flowchart LR
+  src["tokens/source.json"] -->|npm run tokens| gen["tokens/generated"]
+  gen --> pieces["src/pieces"]
+  gen --> brand["src/brand"]
+  gen --> scenes["src/scenes"]
+  pieces --> scenes
+  brand --> scenes
+  scenes --> root["src/Root.tsx<br/>Remotion Studio"]
+  pieces --> cover["scripts/cover.ts"]
+  fonts["src/fonts and fonts/"] --> cover
+```
+
+`src/pieces` has no React in its root entry and reads only the generated tokens, so the same node tree becomes an SVG file or React elements.
+
+## Main flow: write an image from a spec
+
+```mermaid
+sequenceDiagram
+  actor C as Caller
+  participant K as brunosouzas-cover
+  participant V as pieces/cover.ts
+  participant F as fonts/embed.ts
+  participant O as Output file
+  C->>K: spec.json, --out, optional --lang
+  K->>V: validate the spec
+  V-->>K: every problem by JSON path, or valid
+  K->>V: coverTree
+  V-->>K: SVG node tree
+  K->>F: embedFonts
+  F-->>K: tree with the font subsets
+  K->>O: toSvg, write the file
+  Note over K,O: on any problem it exits 1 and writes nothing
+```
+
+## Rendering a scene
+
+```mermaid
+sequenceDiagram
+  actor O as Owner
+  participant S as stills and render scripts
+  participant C as scene catalogue
+  participant R as Remotion
+  O->>S: npm run stills for a scene
+  S->>C: compositions of the scene
+  S->>R: one still per phase end and the last frame
+  R-->>O: PNG files to review
+  O->>S: npm run render, after approval
+  S->>R: master, then the web copy
+  R-->>O: out/master and out/web
+```
+
+## Module map
+
+Kept by hand: update it in the pull request that adds, moves or removes a module.
+
+| Path | Responsibility |
+|---|---|
+| `tokens/source.json`, `tokens/generated/` | The only place token values are written, and the committed CSS, TypeScript and JSON exports |
+| `scripts/tokens.ts` | Validates the source and generates the exports |
+| `src/pieces/` | Illustration pieces, node tree, parameter schemas, SVG and React renderers, `pose`, cover specs |
+| `src/fonts/`, `fonts/` | Font subsets embedded in a written SVG |
+| `src/brand/` | Remotion components and their frame logic |
+| `src/scenes/` | Scene data, timelines, layouts and components; `catalogue.ts` and the `*-kind.ts` files hold the checks; `index.ts` lists the scenes |
+| `src/Root.tsx`, `src/index.ts` | Remotion entry point and compositions |
+| `scripts/cover.ts`, `pieces-sheet.ts`, `png.ts` | Image commands |
+| `scripts/cli.ts`, `stills.ts`, `render.ts` | Scene commands |
+| `scripts/freeze-*.ts` | Write the frozen fixtures that tests compare against |
+| `scripts/release-detect.mjs`, `check-release-tag.mjs`, `release-publish.sh` | Release steps |
+| `test/` | vitest suites: pieces, tokens, scenes, scripts, brand, package |
+| `openspec/` | Specs and changes |
+
+## Decisions
+
+Status and amendments are in the [ADR index](adr/README.md).
+
+- [ADR 0001](adr/0001-remotion-for-motion.md): animated explainers are code, rendered with Remotion.
+- [ADR 0002](adr/0002-one-token-source.md): one token source with generated exports.
+- [ADR 0003](adr/0003-visual-language-and-colour-meaning.md): the first visual language and fixed colour meanings; superseded by 0006 and amended by 0008 and 0009.
+- [ADR 0004](adr/0004-scenes-illustrate-published-articles.md): on-screen words come from an approved source.
+- [ADR 0005](adr/0005-neutral-videos-and-the-cast.md): language-neutral videos by default; its cast is superseded by 0007.
+- [ADR 0006](adr/0006-three-layer-tokens-and-brand-colour.md): three token layers and the brand colour roles.
+- [ADR 0007](adr/0007-mira-and-the-pillar-cast.md): Mira and the pillar characters are the cast.
+- [ADR 0008](adr/0008-type-inside-the-image.md): a written SVG carries its own font subset.
+- [ADR 0009](adr/0009-one-piece-grammar.md): one grammar for every piece.
