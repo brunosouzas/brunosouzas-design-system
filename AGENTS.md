@@ -1,6 +1,6 @@
 # brunosouzas-design-system: project context
 
-The public visual identity of the blog brunosouzas.com: one source of design tokens (exported to CSS, TypeScript and JSON), Remotion motion components, and a catalogue of animated scenes that illustrate the blog's published articles. Owner: Bruno Souza. Human documentation lives in the brain vault under `10-personal/projects/brunosouzas-design-system/`.
+The public visual identity of the blog brunosouzas.com: one source of design tokens (exported to CSS, TypeScript and JSON), Remotion motion components, and a catalogue of animated scenes that illustrate the blog's published articles. Owner: Bruno Souza. Technical documentation lives in this repository: [README.md](README.md) and [docs/architecture.md](docs/architecture.md) (update its module map when a module is added, moved or removed).
 
 ## Technology
 

@@ -41,8 +41,10 @@ The style started from the illustration covers of the [Spotify Engineering blog]
 
 ## How it works
 
+The context, the flows and the module map are in [docs/architecture.md](docs/architecture.md).
+
 ```text
-tokens/source.json ──► tokens/generated/tokens.css  ──► brunosouzas.com (site repository, planned)
+tokens/source.json ──► tokens/generated/tokens.css  ──► brunosouzas.com (site repository)
                    ├─► tokens/generated/tokens.ts   ──► src/brand (motion components) ──► src/scenes ──► MP4 per format (and language, for a localised scene)
                    └─► tokens/generated/tokens.json ──► other scripts
 
