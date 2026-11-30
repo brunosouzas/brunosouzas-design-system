@@ -17,7 +17,7 @@ The library SHALL hold 27 EIP icons as data, the 26 published ones and `recipien
 
 #### Scenario: Recipient List geometry
 - **WHEN** `eipIcon({ name: "recipient-list", x: 0, y: 0 })` is called
-- **THEN** the nodes of its group are, in order, the face and the list and outputs of design §2: the component rect, the list rect, its three lines, the three lines from (26, 19.5) to the outputs at y 10, 19.5 and 29, and for each output its diamond and its line to x 58, and no node has a `translate` transform
+- **THEN** the nodes of its group are, in order, the face and the list and outputs of `project-category-and-recipient-list-icons` design §2: the component rect, the list rect, its three lines, the three lines from (26, 19.5) to the outputs at y 10, 19.5 and 29, and for each output its diamond and its line to x 58, and no node has a `translate` transform
 
 ### Requirement: EIP icons without offset shadows
 No EIP icon SHALL draw an offset shadow (ADR 0009). An offset shadow is a node or group with a `translate(…)` transform, or an ink-filled node without a stroke that repeats the shape of a later node of the same icon moved right and down by the same amount, more than 0 and at most 3, compared at 2 decimals. Every other node of each 0.14.1 icon stays, in its order and unchanged, with the icon's name, title and description.
@@ -51,7 +51,7 @@ The package SHALL export the brand notation, a family separate from the 27 diagr
 - **THEN** it returns a valid `{ body, text }` tree, and calling it with a name outside `BRAND_NOTATION_ICON_NAMES` throws a `RangeError` naming `name`
 
 ### Requirement: Category icon
-The package SHALL export `CATEGORY_ICON_NAMES` and `categoryIcon({ category, x, y, scale })`: one group `translate(x y) scale(scale)` with a disc (centre 21, 21, radius 19.5, ring 1) then a glyph on the light surface at 9, 9, scale 0.5. Per category, the `coverBackground` pair and glyph: `integration` trackIntegration, pointToPointChannel; `delivery` trackDelivery, gateToProduction; `aiEngineering` trackAi, contextWindow; `personalTools` trackPersonal, its own glyph; `mulesoft` trackIntegration and `contributions` trackDelivery, each its own glyph of design §1. `mulesoft` and `contributions` are the categories of the site's open-source projects page.
+The package SHALL export `CATEGORY_ICON_NAMES` and `categoryIcon({ category, x, y, scale })`: one group `translate(x y) scale(scale)` with a disc (centre 21, 21, radius 19.5, ring 1) then a glyph on the light surface at 9, 9, scale 0.5. Per category, the `coverBackground` pair and glyph: `integration` trackIntegration, pointToPointChannel; `delivery` trackDelivery, gateToProduction; `aiEngineering` trackAi, contextWindow; `personalTools` trackPersonal, its own glyph; `mulesoft` trackIntegration and `contributions` trackDelivery, each its own glyph of `project-category-and-recipient-list-icons` design §1. `mulesoft` and `contributions` are the categories of the site's open-source projects page.
 
 #### Scenario: Integration badge
 - **WHEN** `categoryIcon({ category: "integration", x: 0, y: 0 })` is called

@@ -3,7 +3,8 @@
 ## 1. Category glyphs
 
 Both draw in the 48 x 48 glyph box at `translate(9 9) scale(0.5)`, `stroke="none"` on the group, in
-`brand.light.text` (ink), `brand.light.accent` and `brand.light.bg`. Lines have round caps and joins and no fill.
+`brand.light.text` (ink), `brand.light.accent` and `brand.light.bg`. Lines have round caps and joins and no fill. A
+**dot** is a circle with only a fill. A **ring** is a circle of radius 5 filled `brand.light.bg`, stroked ink at 3.5.
 
 | Category | Disc track | Glyph, in order |
 |---|---|---|
@@ -23,5 +24,11 @@ Same face and line weights as `content-based-router`:
 4. polylines `26,19.5 42,10`, `26,19.5 42,19.5`, `26,19.5 42,29`, ink 1.75;
 5. for y in 10, 19.5, 29: an ink diamond of half-diagonal 2.6 at (42, y), then the polyline `42,y 58,y`, ink 1.75.
 
-The description carries the same CC BY 4.0 credit as the other icons. `test/fixtures/eip-icons-0.14.1.json` is not
+The diamonds are `polygon` points written as in `content-based-router` (top, right, bottom, left, two decimals):
+`42.00,7.40 44.60,10.00 42.00,12.60 39.40,10.00`, `42.00,16.90 44.60,19.50 42.00,22.10 39.40,19.50` and
+`42.00,26.90 44.60,29.50 42.00,32.10 39.40,29.50`. The nodes are flat, not wrapped in a group.
+
+`title`: `Recipient List`. `description`: `Icon of the Recipient List pattern: a component whose list sends one message
+to several outputs. Redrawn from the Enterprise Integration Patterns icon by Gregor Hohpe and Bobby Woolf,
+enterpriseintegrationpatterns.com, CC BY 4.0.` The new name is also a valid `nameTag` icon, as every EIP icon name is. `test/fixtures/eip-icons-0.14.1.json` is not
 regenerated: it freezes the 26 icons of 0.14.1.
