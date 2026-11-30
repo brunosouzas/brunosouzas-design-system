@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/brunosouzas/brunosouzas-design-system/compare/v0.16.0...v0.17.0) (2026-11-30)
+
+
+### Features
+
+* project category icons and the Recipient List EIP icon (SW-265) ([#61](https://github.com/brunosouzas/brunosouzas-design-system/issues/61)) ([abbee26](https://github.com/brunosouzas/brunosouzas-design-system/commit/abbee2605b98f30e5156d23200f2827f0038bf56))
+
 ## [0.16.0](https://github.com/brunosouzas/brunosouzas-design-system/compare/v0.15.0...v0.16.0) (2026-11-28)
 
 
