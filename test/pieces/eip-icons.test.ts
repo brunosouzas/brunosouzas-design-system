@@ -43,7 +43,8 @@ describe("EIP icons as data", () => {
   });
 
   test("Unknown icon", () => {
-    expect(() => eipIcon({ name: "message-bus", x: 0, y: 0 })).toThrow(/^eipIcon: name: expected one of aggregator, /);
+    expect(() => eipIcon({ name: "message-bus", x: 0, y: 0 })).toThrow(RangeError);
+    expect(() => eipIcon({ name: "message-bus", x: 0, y: 0 })).toThrow(/^eipIcon: name: expected one of aggregator, .*recipient-list/);
   });
 
   test("Recipient List geometry", () => {
@@ -63,8 +64,8 @@ describe("EIP icons as data", () => {
       ["polyline", "42,10 58,10"],
       ["polygon", "42.00,16.90 44.60,19.50 42.00,22.10 39.40,19.50"],
       ["polyline", "42,19.5 58,19.5"],
-      ["polygon", "42.00,26.90 44.60,29.50 42.00,32.10 39.40,29.50"],
-      ["polyline", "42,29.5 58,29.5"],
+      ["polygon", "42.00,26.40 44.60,29.00 42.00,31.60 39.40,29.00"],
+      ["polyline", "42,29 58,29"],
     ]);
     expect(nodes[0].attrs).toMatchObject({ rx: "3", fill: tokens.color.state.healthy, stroke: tokens.color.ink, "stroke-width": "2" });
     expect(nodes[1].attrs).toMatchObject({ fill: tokens.color.white, stroke: tokens.color.ink, "stroke-width": "1.5" });

@@ -26,7 +26,7 @@ Same face and line weights as `content-based-router`:
 
 The diamonds are `polygon` points written as in `content-based-router` (top, right, bottom, left, two decimals):
 `42.00,7.40 44.60,10.00 42.00,12.60 39.40,10.00`, `42.00,16.90 44.60,19.50 42.00,22.10 39.40,19.50` and
-`42.00,26.90 44.60,29.50 42.00,32.10 39.40,29.50`. The nodes are flat, not wrapped in a group.
+`42.00,26.40 44.60,29.00 42.00,31.60 39.40,29.00`. The nodes are flat, not wrapped in a group.
 
 `title`: `Recipient List`. `description`: `Icon of the Recipient List pattern: a component whose list sends one message
 to several outputs. Redrawn from the Enterprise Integration Patterns icon by Gregor Hohpe and Bobby Woolf,

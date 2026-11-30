@@ -376,8 +376,8 @@ export const EIP_ICONS: readonly EipIcon[] = [
       n("polyline", { points: "42,10 58,10", fill: "none", stroke: C.ink, "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" }),
       n("polygon", { points: "42.00,16.90 44.60,19.50 42.00,22.10 39.40,19.50", fill: C.ink }),
       n("polyline", { points: "42,19.5 58,19.5", fill: "none", stroke: C.ink, "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" }),
-      n("polygon", { points: "42.00,26.90 44.60,29.50 42.00,32.10 39.40,29.50", fill: C.ink }),
-      n("polyline", { points: "42,29.5 58,29.5", fill: "none", stroke: C.ink, "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("polygon", { points: "42.00,26.40 44.60,29.00 42.00,31.60 39.40,29.00", fill: C.ink }),
+      n("polyline", { points: "42,29 58,29", fill: "none", stroke: C.ink, "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" }),
     ],
   },
   {
