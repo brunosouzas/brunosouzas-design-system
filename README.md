@@ -56,23 +56,23 @@ The generated files are committed, so a consumer can read them without running N
 
 ## Install
 
-The tokens and the illustration pieces are published on npm as [`signwright`](https://www.npmjs.com/package/signwright), with provenance; releases follow [docs/release.md](docs/release.md). Its one runtime dependency is `harfbuzzjs`, pinned exactly, which subsets the fonts it ships in `fonts/` (Source Sans 3 and Source Code Pro, under the [SIL Open Font License](fonts/OFL.txt)); Remotion, the motion components and the scenes stay in this repository.
+The tokens and the illustration pieces are published on npm as [`@brunosouzas/signwright`](https://www.npmjs.com/package/@brunosouzas/signwright), with provenance; releases follow [docs/release.md](docs/release.md). Its one runtime dependency is `harfbuzzjs`, pinned exactly, which subsets the fonts it ships in `fonts/` (Source Sans 3 and Source Code Pro, under the [SIL Open Font License](fonts/OFL.txt)); Remotion, the motion components and the scenes stay in this repository.
 
 ```bash
-npm install signwright
+npm install @brunosouzas/signwright
 ```
 
 | Import | What it gives |
 |---|---|
-| `signwright` | the pieces, `toSvg`, `pose`, the cover spec helpers and `tokens` |
-| `signwright/react` | `toReact`, for React and Remotion (needs `react` 19) |
-| `signwright/fonts` | `embedFonts`, for Node: embeds the Source faces a tree's text uses (reads `fonts/`, loads WebAssembly) |
-| `signwright/tokens` | the typed `tokens` object |
-| `signwright/tokens.css` | the `--ds-*` custom properties |
-| `signwright/tokens.json` | the plain values |
+| `@brunosouzas/signwright` | the pieces, `toSvg`, `pose`, the cover spec helpers and `tokens` |
+| `@brunosouzas/signwright/react` | `toReact`, for React and Remotion (needs `react` 19) |
+| `@brunosouzas/signwright/fonts` | `embedFonts`, for Node: embeds the Source faces a tree's text uses (reads `fonts/`, loads WebAssembly) |
+| `@brunosouzas/signwright/tokens` | the typed `tokens` object |
+| `@brunosouzas/signwright/tokens.css` | the `--ds-*` custom properties |
+| `@brunosouzas/signwright/tokens.json` | the plain values |
 
 ```ts
-import { pill, toSvg, tokens } from "signwright";
+import { pill, toSvg, tokens } from "@brunosouzas/signwright";
 const label = pill({ x: 60, y: 30, text: "main" });
 ```
 
@@ -83,8 +83,8 @@ The package also installs the cover command as `signwright-cover <spec.json> --o
 An SVG shown through `<img>` cannot load web fonts, so a written image carries its own: `embedFonts(tree)` adds one `<style>` after the `<desc>` with a `@font-face` per Source face the tree's text uses (the package ships Source Sans 3 Regular, Bold and Black, Source Code Pro Regular and Bold, and, since 0.9.0, Source Serif 4 Bold for `headline`), each a subset holding only the glyphs drawn ([ADR 0008](docs/adr/0008-type-inside-the-image.md)). The cover command and `npm run pieces:sheet` call it before they write; a tree without Source text is returned unchanged. It is async, reads only the faces it needs, and rejects naming the font file or `harfbuzzjs` when one fails to load. It lives in its own entry so the root entry stays importable in a browser. Its output is for written files and `<img>`: when you inline a piece's SVG in an HTML page, skip `embedFonts` and let the page's fonts apply, because an inline `<style>` with `@font-face` applies to the whole document and would replace the page's Source faces with a subset.
 
 ```ts
-import { coverTree, toSvg } from "signwright";
-import { embedFonts } from "signwright/fonts";
+import { coverTree, toSvg } from "@brunosouzas/signwright";
+import { embedFonts } from "@brunosouzas/signwright/fonts";
 const svg = toSvg(await embedFonts(coverTree(spec)));
 ```
 
@@ -234,7 +234,7 @@ Thirteen pieces draw a metro map and its page diagrams, for [stackledger](https:
 - The `map.*` tokens hold the measures (outline 3, shadow 0, line 12, casing 6, badge 20, node 46, ring 3, halo 1.5, licence 10, zone padding 32, bend radius 32…), `surface.*.zoneOpacity` the zone's opacity (0.12, dark 0.22), `surface.*.backdropWater`, `backdropWaterEdge`, `backdropPark` and `backdropCredit` the colours of a city backdrop behind a map and its OpenStreetMap credit (no piece draws it; stackledger does): since 0.8.1 the v2 neutrals, water `#C7DAEA` / `#1C2733`, its edge `#A9C4DA` / `#2A3846`, parks `#D6E4CF` / `#1A241D`, and the credit the muted text role, `brand.<theme>.textMuted` (`#5C5852` / `#ADA79D`), checked equal by a test. `site.*` holds the page palette, fonts and type scale of brunosouzas.com in light and dark. Since 0.8.0 each `site` colour is the brand role it stands for (ADR 0006, amended): `primary`, `dark`, `text` and `textDark` are `brand.<theme>.text`, `body` is `bg`, `light` is `cardBg`, `border` is `border`, `textLight` is `textMuted` and `link` is `accentText`; `site.font` names Source Sans 3 (`primary`), Source Serif 4 (`secondary`) and Source Code Pro (`mono`). Against body text a link is 3.25:1 in light and 2.23:1 in dark, so a page keeps its link underline: colour alone does not mark a link (WCAG 1.4.1). `brand.<theme>.stackledgerAccent` (`#3B5BDB` / `#7D8CFF`, `--ds-brand-<theme>-stackledger-accent`) is stackledger's product accent, at least 4.5:1 on `site.<theme>.body` and `site.<theme>.light` (ADR 0006, amended 2026-11-07); no piece draws it by default, a spec names it where the product's line is meant (`pipe` `fill: "brand.light.stackledgerAccent"`).
 
 ```ts
-import { lineBadge, pipe, stationMarker, toSvg } from "signwright";
+import { lineBadge, pipe, stationMarker, toSvg } from "@brunosouzas/signwright";
 const line = pipe({ d: "M20,40 L220,40", fill: "#7B3FE4" });
 const stop = stationMarker({ cx: 120, cy: 40, surface: "dark" });
 const badge = lineBadge({ x: 250, y: 40, text: "SH", fill: "#7B3FE4", surface: "dark" });
@@ -275,7 +275,7 @@ Visor's two actions of 0.12.0, for the SDD scene of AB#144:
 `questionToken({ cx, cy, scale, surface })` is the open question as an object: the white disc and `?` of a sheet's question row (radius 13, outline `outline.small`, ink on light and `surface.dark.muted` on dark), sized with `scale` (above 0, at most 10). It takes no colour and no text. `countBadge` stays the map's number sticker.
 
 ```ts
-import { questionToken, visor } from "signwright";
+import { questionToken, visor } from "@brunosouzas/signwright";
 const agent = visor({ x: 480, y: 440, scale: 1.15, facing: "left", holdsSheet: { width: 150, height: 204, rows: [{ lead: "question", bar: 44 }], label: "proposal.md" } });
 const question = questionToken({ cx: 300, cy: 120, scale: 1.5 });
 ```
@@ -287,7 +287,7 @@ The supporting characters of 0.13.0 (card 337, the concept the owner chose in th
 - `keyboard({ x, y, width, surface })`, the laptop's base: a white slab (`width` 80 to 300, default 150, 16 high, top-left corner at `x`, `y`) with ink key marks, outlined on both surfaces. It takes no colour and no text; a cover can draw it under a `codePanel`.
 
 ```ts
-import { balao, chaves, codePanel } from "signwright";
+import { balao, chaves, codePanel } from "@brunosouzas/signwright";
 // A cover (a still). In a scene one character acts at a time (motion CAST-4): Balão speaks, then Chaves types.
 const requester = balao({ x: 300, y: 450, scale: 1.25, speaks: true });
 // The developer's screen above the keyboard, drawn before Chaves so the typing hand stays in front: in Chaves's
@@ -404,7 +404,7 @@ npm run png -- out/linkedin.svg --out out/linkedin.png                          
 The same command draws the blog's body diagrams and icons, so a consumer needs no script and no local install:
 
 ```sh
-npx --yes --package signwright@<version> signwright-cover design/<topic>.json --lang pt --out images/<topic>-pt.svg
+npx --yes --package @brunosouzas/signwright@<version> signwright-cover design/<topic>.json --lang pt --out images/<topic>-pt.svg
 ```
 
 - `"format": "diagram"` takes a `height` in layout units (1 to 10000) and no `background`: the spec is laid out 560 wide and written 800 wide, on the `color.panel` panel with rounded corners (`bodyDiagram.radius`, 14 at 800) and rings in `color.ring` that show at step 28 and width 2, out to the farthest corner. Pieces get the map outline (3) and label size (13), which show at 4.3 and 18.6. `test/fixtures/covers/circuit-breaker-states.json` is the circuit breaker article's state diagram.
@@ -428,7 +428,7 @@ Add it to `src/pieces/library.ts` (or `src/pieces/metro.ts` for a map or diagram
 - None holds a link, a style, a script or a URL, so a consumer can write one with `toSvg` inside its own `<svg xmlns=…>` and ship it as a static file.
 
 ```ts
-import { el, linkIcon, toSvg } from "signwright";
+import { el, linkIcon, toSvg } from "@brunosouzas/signwright";
 const github = toSvg(el("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 46 46", width: 28, height: 28 }, ...linkIcon({ icon: "github", x: 0, y: 0, surface: "dark" }).body));
 ```
 

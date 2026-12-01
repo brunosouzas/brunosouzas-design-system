@@ -332,7 +332,7 @@ describe("Release publish script", () => {
     ]) {
       const result = stubs()(env);
       expect(result.status, JSON.stringify(env)).toBe(1);
-      expect(result.stderr, JSON.stringify(env)).toContain("signwright@0.1.0");
+      expect(result.stderr, JSON.stringify(env)).toContain("@brunosouzas/signwright@0.1.0");
       expect(published(result.calls)).toBe(false);
       expect(result.calls.some((call) => call.startsWith("gh"))).toBe(false);
     }
