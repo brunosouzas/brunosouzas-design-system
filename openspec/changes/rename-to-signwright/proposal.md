@@ -50,7 +50,7 @@ The specs and tasks follow each recommendation; another answer changes them befo
 - **Limits:** n/a, no input or size changes. Whether npm accepts the unscoped name is not verified (`design.md`).
 - **Repetition and idempotency:** existing release behaviour (a re-run finishes a partial release without publishing twice) is unchanged and keeps its tests.
 - **Concurrency:** n/a for code, the release concurrency groups do not change; the order of merge and owner steps is in `design.md`.
-- **Security:** the first publication needs a short-lived npm token held only in the `npm` environment and revoked right after; then trusted publishing only, with provenance (`design.md`, `docs/release.md`).
+- **Security:** the first publication needs a short-lived npm token with write access to all the account's packages (wider than the one used for 0.1.0, which was scoped), held only in the `npm` environment and revoked right after; then tokens are disallowed and releases use trusted publishing, with provenance (`design.md`, `docs/release.md`).
 - **Logs and observability:** n/a, no log changes beyond the new names in existing messages.
 
 ## Documentation

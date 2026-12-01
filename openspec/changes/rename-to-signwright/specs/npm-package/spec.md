@@ -41,7 +41,7 @@ The package's `bin` SHALL hold exactly one command, `signwright-cover`, which ru
 - **THEN** the call rejects with an error that starts `cannot find the fonts/ folder of signwright above`
 
 ### Requirement: Release publishes signwright
-The release SHALL pack the tarball `signwright-<version>.tgz` and hand it to `scripts/release-publish.sh`, which SHALL ask npm about `signwright@<version>`, the name in `package.json`, before it publishes. An answer other than found or `E404` stops the release.
+The release SHALL pack the tarball `signwright-<version>.tgz` and hand it to `scripts/release-publish.sh`, which SHALL ask npm about `signwright@<version>` before it publishes. The script holds the name as a constant, which SHALL equal the `name` in `package.json`. An answer other than found or `E404` stops the release.
 
 #### Scenario: Tarball handed to the publish script
 - **WHEN** the publish step of `release.yml` runs with tag `v0.1.0`

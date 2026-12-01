@@ -20,13 +20,13 @@
 
 ## 4. Release
 
-- [ ] 4.1 `scripts/release-publish.sh` (`PACKAGE`, comment) and `release.yml` (header, tarball name and comment). In `package/release.test.ts` (integration): "Tarball handed to the publish script" ("Hands the publish script the packed tarball and the integrity file"), new "npm asked under the manifest name", "npm cannot answer" (extend "Other bytes, no provenance or an npm error" to check the name). Verify: `npm test`.
+- [ ] 4.1 `scripts/release-publish.sh` (the constant `PACKAGE=signwright`, comment) and `release.yml` (header, tarball name and comment). In `package/release.test.ts` (integration): "Tarball handed to the publish script" ("Hands the publish script the packed tarball and the integrity file"), new "npm asked under the manifest name" (the test takes the expected name from `package.json`), "npm cannot answer" (extend "Other bytes, no provenance or an npm error" to check the name). Verify: `npm test`.
 - [ ] 4.2 `RELEASE_APP_BOT` in `release.yml`, comment in `release-please.yml`. In `package/release.test.ts`: "Tag pushed by the app" and "Tag pushed under the former bot name" (integration, the release-app test), "Workflow names the app" (unit, "The workflow hands detect the actor and the release app's bot name"). Verify: `npm test`.
 
 ## 5. Documentation
 
 - [ ] 5.1 Write `docs/adr/0010-signwright-name.md` (status, context, options, decision, consequences; brand identifiers and history keep the old names) and its index row. Verify: review against `proposal.md`.
-- [ ] 5.2 `docs/release.md`: new names; rewrite the first-version section for signwright's first publication (token permission, release pull request instead of a hand tag, trusted publisher, deprecation, way back), App and 1Password item names, check commands. Verify: it agrees with `design.md` steps and way back.
+- [ ] 5.2 `docs/release.md`: new names; rewrite the first-version section for signwright's first publication (token permission "All Packages" and its reach, release pull request instead of a hand tag, the trusted publisher added only before the next release because it expires after 2 days unused, deprecation, way back), App and 1Password item names, check commands. Verify: it agrees with `design.md` steps and way back.
 - [ ] 5.3 New names in `README.md`, `AGENTS.md` (org mention removed: the package is unscoped), `NOTICE`, `SECURITY.md`, `docs/architecture.md`, `openspec/config.yaml`; add the roadmap row, leaving delivered rows as they are. Verify: 6.1.
 
 ## 6. Checks before the merge
@@ -41,5 +41,6 @@
 - [ ] 7.1 [owner] Rename the repository, the App and the 1Password item. Verify: `design.md` "Not verified" rows 1 and 2.
 - [ ] 7.2 Merge with title `feat!: rename the package to signwright`; update the local remote URL. Verify: `release.yml` stops in `detect`; the release pull request passes row 3.
 - [ ] 7.3 [owner] Create the token and `NPM_TOKEN`, merge the release pull request, approve `publish`. Verify: `npm view signwright version` is `0.18.0`; `npm audit signatures` in a scratch folder counts it as attested; tag and release exist.
-- [ ] 7.4 [owner] Trusted publisher, disallow tokens, revoke the token, delete `NPM_TOKEN`. Verify: the npm settings page and the environment's secret list.
+- [ ] 7.4 [owner] Disallow tokens, revoke the token, delete `NPM_TOKEN`. Verify: the npm settings page and the environment's secret list.
 - [ ] 7.5 [owner] Deprecate the old package. Verify: `npm view @brunosouzas/design-system deprecated` shows the pointer.
+- [ ] 7.6 [owner] At the next release, add the trusted publisher before approving `publish` (`design.md`, step 10). Verify: that version publishes with provenance. Not needed to archive the change.
