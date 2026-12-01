@@ -1,5 +1,5 @@
-// The stage rings read the scene tokens and the existing scenes keep their
-// rings (spec motion-components, "Stage rings from the scene tokens"; change
+// The rings read the scene tokens and draw those of 0.11.0
+// (spec motion-components, "Rings read the scene tokens"; change
 // sdd-scene-pieces, tasks 3.2 and 3.3). The fixture was written by
 // scripts/freeze-scene-rings.ts from the 0.11.0 loop of `Rings` (d162a39),
 // before any change to src/brand/components.tsx.
@@ -11,8 +11,8 @@ import { tokens } from "../../tokens/generated/tokens";
 type Entry = { scene: string; format: string; width: number; height: number; strokeWidth: number; radii: number[] };
 const fixture = JSON.parse(readFileSync(new URL("../fixtures/scene-rings-0.11.0.json", import.meta.url), "utf8")) as Entry[];
 
-describe("Stage rings from the scene tokens", () => {
-  test("Existing scenes keep their rings", () => {
+describe("Rings read the scene tokens", () => {
+  test("Rings of 0.11.0 kept", () => {
     expect(fixture.map(({ scene, format }) => `${scene} ${format}`)).toEqual([
       "circuit-breaker-states 16:9",
       "circuit-breaker-states 4:5",

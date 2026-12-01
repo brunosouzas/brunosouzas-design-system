@@ -1,6 +1,6 @@
 # Architecture
 
-One token source and a library of pure drawing functions, published as an npm package, plus motion components and animated scenes that stay in this repository. The [README](../README.md) owns usage, commands, the pieces and each scene; [release.md](release.md) owns releases.
+One token source and a library of pure drawing functions, published as an npm package, plus motion components that stay in this repository. The video scenes live in the private repository `brunosouzas/brunosouzas-videos` ([ADR 0012](adr/0012-videos-in-their-own-repository.md)). The [README](../README.md) owns usage, commands, the pieces and the motion components; [release.md](release.md) owns releases.
 
 ## Context
 
@@ -12,16 +12,15 @@ flowchart LR
   site["brunosouzas.com"]
   ledger["stackledger"]
   articles["published articles<br/>(source of on-screen words)"]
-  gfonts["Google Fonts"]
-  media["rendered stills and MP4<br/>(not committed)"]
+  videos["brunosouzas-videos<br/>video scenes"]
 
   articles --> repo
   repo --> actions
   actions -->|release.yml, owner approval| npm
   npm --> site
   npm --> ledger
-  repo -->|npm run render, stills| media
-  gfonts -->|at render time| media
+  npm --> videos
+  repo -.->|copy of src/brand| videos
 ```
 
 ## How the parts depend on each other
@@ -31,10 +30,6 @@ flowchart LR
   src["tokens/source.json"] -->|npm run tokens| gen["tokens/generated"]
   gen --> pieces["src/pieces"]
   gen --> brand["src/brand"]
-  gen --> scenes["src/scenes"]
-  pieces --> scenes
-  brand --> scenes
-  scenes --> root["src/Root.tsx<br/>Remotion Studio"]
   pieces --> cover["scripts/cover.ts"]
   fonts["src/fonts and fonts/"] --> cover
 ```
@@ -61,23 +56,6 @@ sequenceDiagram
   Note over K,O: on any problem it exits 1 and writes nothing
 ```
 
-## Rendering a scene
-
-```mermaid
-sequenceDiagram
-  actor O as Owner
-  participant S as stills and render scripts
-  participant C as scene catalogue
-  participant R as Remotion
-  O->>S: npm run stills for a scene
-  S->>C: compositions of the scene
-  S->>R: one still per phase end and the last frame
-  R-->>O: PNG files to review
-  O->>S: npm run render, after approval
-  S->>R: master, then the web copy
-  R-->>O: out/master and out/web
-```
-
 ## Module map
 
 Kept by hand: update it in the pull request that adds, moves or removes a module.
@@ -88,14 +66,11 @@ Kept by hand: update it in the pull request that adds, moves or removes a module
 | `scripts/tokens.ts` | Validates the source and generates the exports |
 | `src/pieces/` | Illustration pieces, node tree, parameter schemas, SVG and React renderers, `pose`, cover specs |
 | `src/fonts/`, `fonts/` | Font subsets embedded in a written SVG |
-| `src/brand/` | Remotion components and their frame logic |
-| `src/scenes/` | Scene data, timelines, layouts and components; `catalogue.ts` and the `*-kind.ts` files hold the checks; `index.ts` lists the scenes |
-| `src/Root.tsx`, `src/index.ts` | Remotion entry point and compositions |
+| `src/brand/` | Remotion components and their frame logic; not in the package yet |
 | `scripts/cover.ts`, `pieces-sheet.ts`, `png.ts` | Image commands |
-| `scripts/cli.ts`, `stills.ts`, `render.ts` | Scene commands |
 | `scripts/freeze-*.ts` | Write the frozen fixtures that tests compare against |
 | `scripts/release-detect.mjs`, `check-release-tag.mjs`, `release-publish.sh` | Release steps |
-| `test/` | vitest suites: pieces, tokens, scenes, scripts, brand, package |
+| `test/` | vitest suites: pieces, tokens, scripts, brand, package |
 | `openspec/` | Specs and changes |
 
 ## Decisions
@@ -111,3 +86,4 @@ Status and amendments are in the [ADR index](adr/README.md).
 - [ADR 0007](adr/0007-mira-and-the-pillar-cast.md): Mira and the pillar characters are the cast.
 - [ADR 0008](adr/0008-type-inside-the-image.md): a written SVG carries its own font subset.
 - [ADR 0009](adr/0009-one-piece-grammar.md): one grammar for every piece.
+- [ADR 0012](adr/0012-videos-in-their-own-repository.md): the video scenes live in their own repository; the motion components stay here.

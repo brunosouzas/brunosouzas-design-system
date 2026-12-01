@@ -1,6 +1,6 @@
 // Components take colours only from the tokens (spec motion-components; tasks
-// 3.2): no `#` with three or six hex digits, `rgb(` or `hsl(` in src/brand/ or
-// src/scenes/. `transparent` and `none` are allowed.
+// 3.2): no `#` with three or six hex digits, `rgb(` or `hsl(` in src/brand/.
+// `transparent` and `none` are allowed.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { dirname, join, relative } from "node:path";
@@ -83,7 +83,7 @@ const topLevelStateColours = (folder: string): string[] => {
   return found;
 };
 
-describe("Components take values only from the tokens", () => {
+describe("Component values come from the tokens", () => {
   test("Colour literal in a component", () => {
     expect(colourLiterals("test/fixtures/colour-literals")).toEqual([
       "test/fixtures/colour-literals/HexBlock.ts:4: #FF8A3D",
@@ -93,9 +93,36 @@ describe("Components take values only from the tokens", () => {
 
   test("Real sources are clean", () => {
     expect(colourLiterals("src/brand")).toEqual([]);
-    expect(colourLiterals("src/scenes")).toEqual([]);
     // No file reads a removed top-level state colour instead of color.state.* (change identity-v2-type-pieces-cleanup).
-    expect([...topLevelStateColours("src/brand"), ...topLevelStateColours("src/scenes")]).toEqual([]);
+    expect(topLevelStateColours("src/brand")).toEqual([]);
+  });
+
+  // The components are not rendered here: their source shows where outlines, radii and shadows come from.
+  test("Component source reads the tokens", () => {
+    const reads: [file: string, component: string, values: string[]][] = [
+      ["components.tsx", "InkBlock", ["outline.block", "radius.block", "shadow.block"]],
+      ["components.tsx", "Pill", ["outline.small", "radius.pill", "shadow.pill"]],
+      ["flow-components.tsx", "ContainerTab", ["outline.small", "radius.pill", "shadow.pill"]],
+      ["components.tsx", "CallSquare", ["outline.small", "radius.small", "shadow.small"]],
+      ["components.tsx", "Tokens", ["outline.small", "shadow.small"]],
+      ["components.tsx", "Arrow", ["outline.arrow"]],
+      ["components.tsx", "Countdown", ["outline.small"]],
+    ];
+    for (const [file, component, values] of reads) {
+      const source = readFileSync(join(repoRoot, "src/brand", file), "utf8");
+      const start = source.indexOf(`export const ${component}:`);
+      expect(start, component).toBeGreaterThanOrEqual(0);
+      const end = source.indexOf("export const ", start + 1);
+      const body = source.slice(start, end === -1 ? undefined : end);
+      for (const value of values) expect(body, `${component} reads ${value}`).toMatch(new RegExp(`\\b${value.replace(".", "\\.")}\\b`));
+    }
+    const literalStart = /\b(?:strokeWidth|border|borderRadius|boxShadow)\s*[=:]\s*\{?\s*["'`]?\s*-?\.?\d/;
+    for (const line of ["strokeWidth={3}", "border: `3px solid ${color.ink}`", "borderRadius: 8,", 'boxShadow: "4px 4px 0"']) {
+      expect(literalStart.test(line), line).toBe(true);
+    }
+    for (const file of ["components.tsx", "flow-components.tsx"]) {
+      expect(readFileSync(join(repoRoot, "src/brand", file), "utf8"), file).not.toMatch(literalStart);
+    }
   });
 
   // Spec illustration-pieces, "Colours only from tokens" (change illustration-pieces, tasks 2.4).

@@ -1,7 +1,6 @@
 // The optional token radius (spec motion-components, "Token radius"; change
 // circuit-breaker-topology-scene, task 1.3). The default must draw exactly as
-// before, because publish-subscribe passes no radius; its own tests run
-// unedited (`test/scenes/publish-subscribe.test.ts`).
+// before for a caller that passes no radius.
 import { expect, test } from "vitest";
 import { DEFAULT_TOKEN_RADIUS, positionedTokenDrawing, positionedTokenStyle } from "../../src/brand/flow-shapes";
 import { tokens } from "../../tokens/generated/tokens";

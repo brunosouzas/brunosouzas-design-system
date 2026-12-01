@@ -7,7 +7,7 @@ Planned changes, in order, as agreed on 2026-10-22 and revised on 2026-10-23 aft
 | # | Change | What it delivers | Card | Status |
 |---|---|---|---|---|
 | 1 | `tokens-and-motion-foundation` | The token source and its CSS, TypeScript and JSON exports; the motion components; the circuit-breaker state machine as the first catalogue scene (16:9 and 4:5, PT and EN); the render script with a web copy | AB#132 | delivered |
-| 2 | Variety scenes | Became the per-article video list below | AB#138 | `publish-subscribe` implemented; owner media approval pending |
+| 2 | Variety scenes | Became the per-article video list, which left with the videos (13k) | AB#138 | `publish-subscribe` implemented; owner media approval pending |
 | 3 | `illustration-pieces` | New tokens (illustration colours, cover backgrounds with their measured rings, cover measures); pieces as TypeScript functions rendered to SVG and React; the 26 EIP icons as data; the cover command | AB#139 | delivered |
 | 4 | Package for both sites | `@brunosouzas/design-system` on npm, with provenance: tokens CSS and JSON, pieces, the React entry and the cover command, no runtime dependency | AB#155 | delivered |
 | 5 | Static banner format | The cover spec gains a banner format with its measures in tokens; static SVG | AB#156 | delivered |
@@ -22,8 +22,8 @@ Planned changes, in order, as agreed on 2026-10-22 and revised on 2026-10-23 aft
 | 10a | `piece-params` | The port's requests (0.5.1): `milestonePin.size`, `countBadge.textSize`, code in backticks in a `pill`, `messageArrow` `heads` and `dashed`, each optional and byte-compatible with 0.5.0 | AB#190 | delivered (0.5.1) |
 | 10b | `cast-dark-surface` | `surface` on `mascot` and `emote`: shadow, ground and a light rim on the dark surface, byte-compatible on light | AB#187 | delivered (0.5.2) |
 | 10c | `backdrop-tokens` | stackledger's city backdrop (map-backgrounds, AB#134): `surface.*.backdropWater`, `backdropWaterEdge`, `backdropPark`, `backdropCredit`. The neutral dashed arrow asked in the same card already exists (`messageArrow` with `dashed: true`, 0.5.1) | AB#180 | delivered (0.5.3) |
-| 11 | Video on the site | Muted looping `<video>` that plays when visible, with a pause button and `prefers-reduced-motion`; first use, the circuit breaker | AB#142 | planned |
-| 12 | Designer skill for videos | The `designer` skill decides where a video belongs and writes its script | AB#158 | planned |
+| 11 | Video on the site | Muted looping `<video>` that plays when visible, with a pause button and `prefers-reduced-motion`; first use, the circuit breaker | AB#142 | outside this repository |
+| 12 | Designer skill for videos | The `designer` skill decides where a video belongs and writes its script | AB#158 | outside this repository |
 | 13 | Site palette | The `site.*` colours become the brand roles (ADR 0006, amended), with `link` and `site.font.mono`; the site's category badges as `categoryIcon` on a track-tone disc, built by the `icon` format (`site-palette-and-category-badges`, 0.8.0). The site's own adoption is its change in brunosouzas.com | AB#302 | delivered (0.8.0) |
 | 13a | `stackledger-product-layer` | stackledger's accent as a brand role (`brand.<theme>.stackledgerAccent`), the city backdrop on the v2 neutrals, and the `ledgerMark` as a white page with one outline (0.8.1). stackledger's own adoption is its change in that repository | AB#303 | delivered (0.8.1) |
 | 13b | `headline-piece` | A serif title, `headline`, and Source Serif 4 Bold in `fonts/` (ADR 0008 amended), for brunosouzas.com's default share image in English and Portuguese (0.9.0). The site's own change is in brunosouzas.com | AB#307 | in review |
@@ -35,25 +35,13 @@ Planned changes, in order, as agreed on 2026-10-22 and revised on 2026-10-23 aft
 | 13h | `sdd-scene-1-relay` | Scene 1 of AB#144, redone on `balao`/`chaves`/`visor` after the storyboard update (gate 0 v2, 2026-11-12, the relay concept, q78 A): one request played twice on one stage, without and with `proposal.md`. Built on the `takes` kind and `MotionPath` of `scene-takes-infrastructure` (13f) and the cast of `supporting-characters` (13g); `withSansFamily` moved to `src/brand/svg-fonts.ts`, shared with `circuit-breaker-topology` | AB#144 | in review |
 | 13i | `rename-to-signwright` | The product is named `signwright`: unscoped npm package, the command `signwright-cover`, the repository `brunosouzas/signwright` and the release App `brunosouzas-signwright-release`; versions continue at 0.18.0 ([ADR 0010](adr/0010-signwright-name.md)). Nothing drawn changes; consumers move in their own changes | SW-273 | delivered (0.18.0) |
 | 13j | `scope-signwright-package` | The npm package moves into the owner's scope as `@brunosouzas/signwright`, with no alias or shim; the unscoped package and `@brunosouzas/design-system` are deprecated; versions continue at 0.19.0 ([ADR 0011](adr/0011-scoped-package-name.md)). Nothing drawn changes; consumers move in their own changes (SW-274) | SW-273 | in review |
+| 13k | `remove-video-code` | The scenes, the Remotion root, the scene commands, their tests and evidence leave this repository, which keeps the pieces, the cast, the tokens, the fonts, the image commands and the motion components; the videos live in `brunosouzas/brunosouzas-videos` ([ADR 0012](adr/0012-videos-in-their-own-repository.md)). Nothing in the package's drawing changes, and no release | SW-272 | in review |
 | 14 | Animated site banner | Animated SVG/CSS banner built from the pieces | AB#143 | after the palette |
-| 15 | Published catalogue | The Remotion Studio deployed as a static site, so the catalogue can be browsed without a local install | — | later |
+| 15 | Published catalogue | The Remotion Studio deployed as a static site, so the catalogue can be browsed without a local install | — | outside this repository |
 
 ## Videos per article
 
-A video only where it shows a process unfolding; the other 19 pages keep their static images. Since 2026-10-23 every video is language-neutral by default (one file for PT and EN, no words on screen, told by the cast, gestures and emotes), with a storyboard of two or three concepts before the spec ([ADR 0005](adr/0005-neutral-videos-and-the-cast.md)). They use the cast and emotes of AB#152. One scene per change.
-
-| Article or wiki | Scenes | Card |
-|---|---|---|
-| Spec-driven development in practice | 3: without vs with a spec (`sdd-request-relay`, #41); the stages and what the AI does with each file (`sdd-scene-2-files`, a `sequence` scene: init, propose, two NO-GO reviews, the owner's GO, apply); what remains after delivery and how it is reused (`sdd-scene-3-archive`, a `sequence` scene: archive, second request, propose, one review, GO, apply, second archive) | AB#144 |
-| EIP Idempotent Receiver | book + Mule: the book scene `idempotent-receiver-book` (a `takes` scene, 30 s, with the EIP book scene type `src/scenes/eip-book.ts`); the Mule scene `idempotent-receiver-mule` (a `takes` scene, 45 s, the validator's stored-ID trap, with the EIP Mule scene type `src/scenes/eip-mule.ts`) | SW-160 (was AB#145) |
-| EIP Dead Letter Channel | book + Mule | AB#146 |
-| EIP Correlation Identifier | book + Mule | AB#147 |
-| EIP Publish-Subscribe Channel | book (new) + Mule (existing scene) | AB#148 |
-| Write in Obsidian, publish on your own site | 1: the publishing flow, success and failure | AB#149 |
-| Deploying to CloudHub 2.0 | 1: release, production gate, verification | AB#150 |
-| Circuit breaker | `circuit-breaker-topology` (AB#334): retry alone against the breaker, one topology played twice; it replaces the state-machine scene on the page, embedded by AB#142. `circuit-breaker-states` stays in the package | AB#334, AB#142 |
-
-EIP series: every new pattern gets two neutral videos, the pattern as the book describes it and as Mule implements it. A page may publish with its static diagrams; the videos follow in their own cards.
+The videos are no longer planned here ([ADR 0012](adr/0012-videos-in-their-own-repository.md)). The video plan as it stood is in [this roadmap at `ef30ec7`](https://github.com/brunosouzas/signwright/blob/ef30ec7/docs/roadmap.md#videos-per-article); the cards (on Linear) hold what is next.
 
 ## Out of scope for now
 

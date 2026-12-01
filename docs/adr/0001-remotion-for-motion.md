@@ -1,6 +1,6 @@
 # ADR 0001: Remotion for animated explainers
 
-- Status: accepted
+- Status: accepted, amended by [ADR 0012](0012-videos-in-their-own-repository.md) (the scenes live in `brunosouzas-videos`)
 - Date: 2026-10-22
 
 ## Context

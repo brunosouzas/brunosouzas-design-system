@@ -16,6 +16,14 @@ test("Generic shapes match the diagram language",()=>{
   expect(positionedTokenStyle({x:1,y:2})).toEqual({point:{x:1,y:2},radius:17,fill:tokens.color.white,stroke:tokens.color.ink,strokeWidth:tokens.outline.small+1,shadow:tokens.shadow.small});
   expect(positionedTokenStyle({x:1,y:2},tokens.color.state.failure,tokens.color.state.caller)).toMatchObject({fill:tokens.color.state.caller,stroke:tokens.color.state.failure});
 });
+test("Flow shapes drawn from the tokens",()=>{
+  expect(tokens.shadow.block).toBe(0);
+  for(const kind of ["exchange","queue","container"] as const){
+    const shape=flowShape(kind,bounds,200,22);
+    expect(shape.stroke,kind).toBe(tokens.color.ink);
+    expect(shape.shadow,kind).toBe(tokens.shadow.block);
+  }
+});
 test("Shapes before appearance",()=>{
   for(const kind of ["exchange","queue","container"] as const){
     expect(flowShape(kind,bounds,21,22).appearance.opacity).toBe(0);

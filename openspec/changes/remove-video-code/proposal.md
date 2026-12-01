@@ -47,6 +47,8 @@ On SW-272, in `brunosouzas-videos`: add to its `scene-catalogue` the two rules t
 
 Both recommendations are what `design.md` and `tasks.md` assume.
 
+**Answered** at gate 1 by the owner ("Aprovo", 2026-12-01), approving `e11cf26` with both recommendations: 1. the evidence is deleted here, nothing is copied, and the archived scene changes stay here; 2. the video table becomes a link to the roadmap at `ef30ec7`, and rows 11, 12 and 15 are marked outside this repository.
+
 ## Implicit requirements
 
 - **Errors and invalid input:** the removed npm scripts fail with npm's own "Missing script"; no replacement message (out of scope). Kept error scenarios stay. The added and modified requirements take no new input: they restate behaviour the code already has. A transition with no fire is out of scope for the pill and arrow frames: the timeline's author guarantees at least one.

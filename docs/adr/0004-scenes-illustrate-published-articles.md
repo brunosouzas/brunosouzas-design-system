@@ -1,6 +1,6 @@
 # ADR 0004: Scenes illustrate published articles
 
-- Status: accepted
+- Status: accepted, amended by [ADR 0012](0012-videos-in-their-own-repository.md) (its scene clauses apply in `brunosouzas-videos`)
 - Date: 2026-10-22
 
 ## Context

@@ -4,9 +4,9 @@
 [![OpenSpec](https://github.com/brunosouzas/signwright/actions/workflows/openspec.yml/badge.svg)](https://github.com/brunosouzas/signwright/actions/workflows/openspec.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-The visual identity of [brunosouzas.com](https://brunosouzas.com): design tokens, and animated explainers made with code.
+The visual identity of [brunosouzas.com](https://brunosouzas.com): design tokens, illustration pieces and motion components, all made with code.
 
-![Four frames of the animated circuit-breaker state machine: CLOSED collecting call results, the arrow to OPEN, HALF_OPEN testing calls, and the full loop back to CLOSED.](docs/spikes/2026-10-22-motion-pilot/contact-sheet-16x9-en.png)
+![A cover built from the pieces: a one-line request becomes a reviewed spec before any code.](test/fixtures/covers/spec-driven-development.svg)
 
 ## Contents
 
@@ -15,7 +15,7 @@ The visual identity of [brunosouzas.com](https://brunosouzas.com): design tokens
 - [How it works](#how-it-works)
 - [Install](#install)
 - [Commands](#commands)
-- [How a scene is built](#how-a-scene-is-built)
+- [Motion components](#motion-components)
 - [Illustration pieces and covers](#illustration-pieces-and-covers)
 - [Decisions](#decisions)
 - [How this project is built](#how-this-project-is-built)
@@ -25,17 +25,16 @@ The visual identity of [brunosouzas.com](https://brunosouzas.com): design tokens
 
 ## Status
 
-Early. The first change of the [roadmap](docs/roadmap.md) is implemented: the token source and its CSS, TypeScript and JSON exports, the motion components, and the circuit-breaker state machine as the first catalogue scene (16:9 and 4:5, Portuguese and English), with commands to render its stills and videos. The first variety scene, `publish-subscribe`, is implemented with independent message copies, Publish acceptance, two ACKs and a local invoice NACK. Its owner stills/video approval is pending; implementation is not visual approval. The illustration pieces (roadmap item 3), the metro and diagram pieces (item 6) stackledger's map markers, zones and icons (AB#167, 0.3.0) and the body diagram pieces (AB#141, 0.3.2) are implemented: the static drawing library that covers, banners, diagrams and scenes share, with a command that builds a blog cover from a JSON spec. The published covers are not ported to it yet (item 5). Mira, the four pillar characters, the two supporting characters (Balão and Chaves, 0.13.0), the bank objects and the emotes are pieces too ([ADR 0007](docs/adr/0007-mira-and-the-pillar-cast.md)); new videos are language-neutral by default ([ADR 0005](docs/adr/0005-neutral-videos-and-the-cast.md)). Since 0.7.0 every piece follows one grammar ([ADR 0009](docs/adr/0009-one-piece-grammar.md)) and every written SVG carries its Source faces ([ADR 0008](docs/adr/0008-type-inside-the-image.md)); see [Upgrading to 0.7.0](#upgrading-to-070). 0.8.0 maps the site palette onto the brand roles and adds the category badges; see [Upgrading to 0.8.0](#upgrading-to-080). 0.8.1 adds stackledger's accent, retunes the city backdrop to the v2 neutrals and redraws `ledgerMark` as a white page; see [Upgrading to 0.8.1](#upgrading-to-081).
+Early. The first change of the [roadmap](docs/roadmap.md) is implemented: the token source and its CSS, TypeScript and JSON exports, and the motion components. The video scenes are not here: since 2026-12-01 they live in the author's private repository `brunosouzas/brunosouzas-videos` ([ADR 0012](docs/adr/0012-videos-in-their-own-repository.md)). The illustration pieces (roadmap item 3), the metro and diagram pieces (item 6) stackledger's map markers, zones and icons (AB#167, 0.3.0) and the body diagram pieces (AB#141, 0.3.2) are implemented: the static drawing library that covers, banners, diagrams and videos share, with a command that builds a blog cover from a JSON spec. The published covers are not ported to it yet (item 5). Mira, the four pillar characters, the two supporting characters (Balão and Chaves, 0.13.0), the bank objects and the emotes are pieces too ([ADR 0007](docs/adr/0007-mira-and-the-pillar-cast.md)); new videos are language-neutral by default ([ADR 0005](docs/adr/0005-neutral-videos-and-the-cast.md), applied in the videos repository). Since 0.7.0 every piece follows one grammar ([ADR 0009](docs/adr/0009-one-piece-grammar.md)) and every written SVG carries its Source faces ([ADR 0008](docs/adr/0008-type-inside-the-image.md)); see [Upgrading to 0.7.0](#upgrading-to-070). 0.8.0 maps the site palette onto the brand roles and adds the category badges; see [Upgrading to 0.8.0](#upgrading-to-080). 0.8.1 adds stackledger's accent, retunes the city backdrop to the v2 neutrals and redraws `ledgerMark` as a white page; see [Upgrading to 0.8.1](#upgrading-to-081).
 
 ## What it is
 
-The blog's articles explain how systems behave: a circuit breaker opening, a pipeline promoting a build, a message being retried. Static diagrams show the states; an animation shows the change. This repository keeps both in one visual language, so a reader recognises the site in an article, on LinkedIn and on a slide.
+The blog's articles explain how systems behave: a circuit breaker opening, a pipeline promoting a build, a message being retried. Static diagrams show the states; an animation shows the change. This repository keeps the one visual language both are drawn in, so a reader recognises the site in an article, on LinkedIn and on a slide.
 
 - **Design tokens, one source.** Colours with fixed meanings (green healthy, orange blocked, yellow transitional, red the failure path, under `color.state.*`), the brand palette, the Source type stacks (Source Sans 3, Source Code Pro, Source Serif 4), the thick ink outline, radii, and motion timings. Exported as CSS variables for the site, TypeScript for the animations and JSON for anything else (the SVG generators of the static diagrams).
 - **Motion components.** React components for [Remotion](https://www.remotion.dev): an ink block, a pill label, an arrow that draws itself, a token travelling along a transition, call-result squares, a countdown ring. Flow primitives in `src/brand/flow-components.tsx` add a white hexagonal `Exchange`, rail-ended `Queue`, white-tab `TaggedContainer` and persistent `PositionedToken` (stationary or path-positioned; an optional `radius`, 17 by default). `FailureRateBar` (`src/brand/rate-bar.tsx`, its pure shapes in `rate-bar-shape.ts`) draws a failure rate against a threshold: a white track, a `color.state.failure` fill at least as wide as its height and never wider than the track, and an ink tick; a rate outside [0, 1], a threshold outside (0, 1) or a size that is not a positive finite number throws a `RangeError` naming the prop. Copy identities, splits and ACK/NACK rules belong to scenes, not to a generic message engine.
 - **Illustration pieces.** The objects the blog's covers and diagrams draw again and again (pill label, sheet, code panel, robot, server stack, gear, road, the 27 EIP icons and more), each a pure TypeScript function that returns an SVG node tree from the tokens. The same tree becomes an SVG file for a cover and React elements for a scene, and a scene animates a piece by recomputing its parameters every frame. See [Illustration pieces and covers](#illustration-pieces-and-covers).
 - **A cast and emotes.** Mira, four pillar characters (Visor, Drone, Kiu, Sinal) and two supporting characters for the human roles (Balão, the requester and approver; Chaves, the developer), six bank objects for scenery, and eight reaction symbols with a fixed meaning, so a video can tell its story without words. See [The cast and the emotes](#the-cast-and-the-emotes).
-- **A catalogue of scenes.** Each scene animates something a published article already says. The first two are in 16:9 (article) and 4:5 (LinkedIn), in Portuguese and English from one text table; new scenes are one language-neutral 16:9 video ([ADR 0005](docs/adr/0005-neutral-videos-and-the-cast.md)). The first is the [circuit-breaker state machine](docs/spikes/2026-10-22-motion-pilot/README.md).
 
 The style started from the illustration covers of the [Spotify Engineering blog](https://engineering.atspotify.com/) and, since 0.7.0, follows the brand's own grammar: flat shapes, one rounded ink outline, no hard shadow, white bodies on a warm page, one orange accent, and colour only where it means something ([ADR 0009](docs/adr/0009-one-piece-grammar.md)).
 
@@ -45,18 +44,18 @@ The context, the flows and the module map are in [docs/architecture.md](docs/arc
 
 ```text
 tokens/source.json ──► tokens/generated/tokens.css  ──► brunosouzas.com (site repository)
-                   ├─► tokens/generated/tokens.ts   ──► src/brand (motion components) ──► src/scenes ──► MP4 per format (and language, for a localised scene)
+                   ├─► tokens/generated/tokens.ts   ──► src/brand (motion components) ──► video scenes (brunosouzas-videos)
                    └─► tokens/generated/tokens.json ──► other scripts
 
 src/pieces (pure functions → SVG node tree) ──► toSvg   ──► covers (npm run cover), diagrams
-                                            └─► toReact ──► Remotion scenes
+                                            └─► toReact ──► React and Remotion consumers
 ```
 
 The generated files are committed, so a consumer can read them without running Node. CSS custom properties carry the prefix `--ds-` (for example `--ds-color-ink`, `--ds-motion-pop-damping`) so they do not clash with the site's own theme names.
 
 ## Install
 
-The tokens and the illustration pieces are published on npm as [`@brunosouzas/signwright`](https://www.npmjs.com/package/@brunosouzas/signwright), with provenance; releases follow [docs/release.md](docs/release.md). Its one runtime dependency is `harfbuzzjs`, pinned exactly, which subsets the fonts it ships in `fonts/` (Source Sans 3 and Source Code Pro, under the [SIL Open Font License](fonts/OFL.txt)); Remotion, the motion components and the scenes stay in this repository.
+The tokens and the illustration pieces are published on npm as [`@brunosouzas/signwright`](https://www.npmjs.com/package/@brunosouzas/signwright), with provenance; releases follow [docs/release.md](docs/release.md). Its one runtime dependency is `harfbuzzjs`, pinned exactly, which subsets the fonts it ships in `fonts/` (Source Sans 3 and Source Code Pro, under the [SIL Open Font License](fonts/OFL.txt)); Remotion and the motion components stay in this repository, outside the package, and the video scenes live in the private repository `brunosouzas/brunosouzas-videos` ([ADR 0012](docs/adr/0012-videos-in-their-own-repository.md)).
 
 ```bash
 npm install @brunosouzas/signwright
@@ -90,7 +89,7 @@ const svg = toSvg(await embedFonts(coverTree(spec)));
 
 ## Commands
 
-Requirements: Node.js 22.12 or later. Rendering also needs the network: Remotion downloads its headless browser on first use, and every render fetches Source Sans 3 and Source Code Pro from Google Fonts.
+Requirements: Node.js 22.12 or later.
 
 ```bash
 npm ci                                            # install the pinned dependencies
@@ -98,106 +97,24 @@ npm run tokens                                    # validate tokens/source.json 
 npm run tokens:check                              # fail if tokens/generated/ is stale (CI runs this)
 npm run typecheck                                 # tsc over src/, scripts/ and test/
 npm test                                          # unit and integration tests (no rendering, no network)
-npm run stills -- circuit-breaker-states          # key-frame PNGs to out/stills/<composition>/<frame>.png
-npm run render -- circuit-breaker-states          # out/master/<id>.mp4 and the web copy out/web/<id>.mp4
-npm run stills -- publish-subscribe               # 24 phase/final PNGs (six per composition)
-npm run stills -- publish-subscribe --dry-run     # print 24 commands, no effects
-npm run render -- publish-subscribe --dry-run     # print eight commands; real video waits for owner stills approval
-npm run stills -- circuit-breaker-topology        # 14 PNGs: the 13 phase ends and the last frame
-npm run render -- circuit-breaker-topology        # one master and one web copy (64 s), after the owner approves the stills
-npm run stills -- sdd-request-relay               # 14 PNGs: the 13 phase ends and the last frame
-npm run render -- sdd-request-relay               # one master and one web copy (36 s), after the owner approves the stills
-npm run stills -- sdd-scene-2-files               # 12 PNGs: the 11 phase ends and the last frame
-npm run render -- sdd-scene-2-files               # one master and one web copy (29 s), after the owner approves the stills
-npm run stills -- sdd-scene-3-archive             # 10 PNGs: the 9 phase ends and the last frame
-npm run render -- sdd-scene-3-archive             # one master and one web copy (20 s), after the owner approves the stills
-npm run stills -- idempotent-receiver-book        # 14 PNGs: the 13 phase ends and the last frame
-npm run render -- idempotent-receiver-book        # one master and one web copy (30 s), after the owner approves the stills
-npm run stills -- idempotent-receiver-mule        # 18 PNGs: the 17 phase ends and the last frame
-npm run render -- idempotent-receiver-mule        # one master and one web copy (45 s), after the owner approves the stills
 npm run build                                     # compile the package into dist/ (the package test needs it)
 npm run cover -- cover.json --out card.svg        # build a blog cover (or a banner, diagram or icon) from its spec
 npm run pieces:sheet -- --out out/pieces.svg      # every piece once, labelled, for review
 npm run pieces:sheet -- --out out/dark.svg --surface dark  # the same on the dark surface
 npm run png -- card.svg --out card.png            # a written SVG as PNG, through Chrome (repository only)
-npm run studio                                    # Remotion Studio, for frame-by-frame review
 ```
 
 - Change a token value in `tokens/source.json` and run `npm run tokens`; never edit `tokens/generated/` by hand. An invalid source prints every problem and writes nothing.
-- `stills` and `render` take one scene name and an optional `--dry-run`, which prints the commands without running them. A render writes a hardware-encoded master (about 28 MB for 33 s) and an x264 web copy (under 1 MB) made with the ffmpeg bundled with Remotion, and prints one line per composition with its time and sizes. The four circuit-breaker clips take about four to five minutes on an Apple M3.
-- Everything rendered goes to `out/`, which Git ignores.
+- `out/`, which the examples above write to, is ignored by Git.
 - `npm run png -- <file.svg> --out <file.png> [--width <px>] [--ground <#rrggbb>] [--zones]` shows a written SVG through one `<img>` in headless Chrome (the renderer that honours the embedded faces, [ADR 0008](docs/adr/0008-type-inside-the-image.md)) and saves the screenshot at the SVG's own size, device scale 1. `--width` shows it smaller (the height follows), `--ground` puts it on a page of that colour with a 24 px margin, `--zones` draws LinkedIn's profile photo zones over a LinkedIn banner (in the page, never in the image). It is a repository script, not part of the package or of `signwright-cover`, and needs Google Chrome or Chromium: the macOS applications, `google-chrome` or `chromium` on `PATH`, or `SIGNWRIGHT_CHROME` set to the executable. A browser that fails, takes over 60 s or writes the wrong size exits 1 and leaves the target as it was.
 
-## How a scene is built
+## Motion components
 
-The catalogue contains:
-
-| Scene | Sources | Review status |
-|---|---|---|
-| `circuit-breaker-states` | [EN](https://brunosouzas.com/blog/circuit-breaker-in-mulesoft), [PT](https://brunosouzas.com/pt/blog/circuit-breaker-in-mulesoft) | approved pilot, unchanged |
-| `publish-subscribe` | [EN](https://brunosouzas.com/wiki/publish-subscribe-in-mulesoft/), [PT](https://brunosouzas.com/pt/wiki/publish-subscribe-in-mulesoft/) and their Anypoint MQ diagrams | owner media gate pending |
-| `circuit-breaker-topology` | [EN](https://brunosouzas.com/blog/circuit-breaker-in-mulesoft), [PT](https://brunosouzas.com/pt/blog/circuit-breaker-in-mulesoft) (one neutral video for both) | owner media gate pending ([stills and video sheets](docs/spikes/2026-11-12-circuit-breaker-topology/README.md)) |
-| `sdd-request-relay` | [EN](https://brunosouzas.com/blog/spec-driven-development-in-practice), [PT](https://brunosouzas.com/pt/blog/spec-driven-development-in-practice) (one neutral video for both) | owner media gate pending ([stills and video sheets](docs/spikes/2026-11-12-sdd-request-relay/)) |
-| `sdd-scene-2-files` | [EN](https://brunosouzas.com/blog/spec-driven-development-in-practice), [PT](https://brunosouzas.com/pt/blog/spec-driven-development-in-practice) (one neutral video for both) | owner media gate pending ([stills and video sheets](docs/spikes/2026-11-13-sdd-scene-2-files/)) |
-| `sdd-scene-3-archive` | [EN](https://brunosouzas.com/blog/spec-driven-development-in-practice), [PT](https://brunosouzas.com/pt/blog/spec-driven-development-in-practice) (one neutral video for both) | owner media gate pending ([stills and video sheets](docs/spikes/2026-11-13-sdd-scene-3-archive/)) |
-| `idempotent-receiver-book` | [EN](https://brunosouzas.com/wiki/idempotent-receiver-in-mulesoft/), [PT](https://brunosouzas.com/pt/wiki/idempotent-receiver-in-mulesoft/) and their book diagram (one neutral video for both) | owner media gate pending ([stills and video sheets](docs/spikes/2026-11-27-idempotent-receiver-book/README.md)) |
-| `idempotent-receiver-mule` | [EN](https://brunosouzas.com/wiki/idempotent-receiver-in-mulesoft/), [PT](https://brunosouzas.com/pt/wiki/idempotent-receiver-in-mulesoft/) and their charge-flow diagram (one neutral video for both) | owner media gate pending ([stills and video sheets](docs/spikes/2026-11-28-idempotent-receiver-mule/README.md)) |
-
-Studio lists the compositions of each scene in catalogue order: one per format and language for a localised scene, one per format for a neutral one. Pub-sub runs for 1000 frames at 30 fps, with the final 90 frames static. It depicts the article's AUTO acknowledgment case with a propagated invoice error, not every acknowledgment mode. Publish confirms exchange acceptance, not queue delivery. No redelivery is animated. After owner stills approval, `npm run render -- publish-subscribe` produces the four masters and four web copies; do not run it before that gate.
-
-A scene lives in `src/scenes/<scene>/` with:
-
-- `scene.ts`: the scene data, with no React: id, formats, languages, the timeline in frames, the text table per language (every string taken from the article; a neutral scene has one `en` table) and the source article URL per language.
-- `layout.ts`: one layout per format, in composition pixels; the 4:5 layout has its own arrow routes.
-- `Scene.tsx`: the composition, which arranges the components from `src/brand/`.
-
-`src/scenes/index.ts` lists the scenes and `src/Root.tsx` registers each one as a Studio folder; a localised scene has one composition per format and language (`<scene>-16x9-pt`, `-16x9-en`, `-4x5-pt`, `-4x5-en`), a neutral scene one per format (below). The tests check every registered scene: for a localised scene the same text keys in both languages, and for every scene phases inside the composition and in order, events inside phases, and a reading hold of at least three seconds at the end.
-
-**Neutral scenes.** A scene with `neutral: true` is one video for both pages ([ADR 0005](docs/adr/0005-neutral-videos-and-the-cast.md), amended 2026-11-09): one composition per format, `<scene>-<format>` with no language suffix (its `lang` is `en` and the scene ignores it), `languages: ["en"]`, its few words in one English table `text.en`, and both pages' sources `sources.pt` and `sources.en`. The catalogue rejects a neutral scene with a `pt` table, another language, a missing or non-`https` source, or an empty word. `circuit-breaker-topology` is the first registered neutral scene; `test/fixtures/takes-scene.ts` is a test-only one.
-
-**The `takes` kind.** A comparison of two runs of the same stage (`kind: "takes"`, `src/scenes/takes-kind.ts`): take-1 phases, one rewind phase, take-2 phases. It is always neutral. Besides the common rules, the catalogue checks the take order; that every phase cites at least one line of the English article (`cites`, MOT-1); that acts of different characters never overlap (CAST-4); that every emote enters on its character's expression change, one at a time, and is gone (10 frames after `leaveAt`) before the next act (CAST-3); and that nothing moves from the outro on: every act, face, trip arrival, fade, leave and cue before it, and every pop-in at least `motion.fps` frames before it, so it is settled (SCN-4).
-
-**The circuit-breaker topology scene** (`circuit-breaker-topology`, AB#334, a `takes` scene) shows the article's comparison: Checkout calls Payment with `retry ×3` and 20 requests become 60 backend calls while Payment goes down (take 1); a rewind; then `circuit-breaker:execute` wraps the call, fills a sliding window of five, opens at 5 of 5 failures (4 of 5 is the 80% threshold and stays CLOSED), fails the next 15 requests fast with `CIRCUIT-BREAKER:OPEN` and the customer's message, runs a compressed `resetTimeout 10s` clock, sends one test call in each HALF_OPEN, closes, ignores one timeout and a `400`, and holds a healthy end for 4 s. 1920 frames (64 s), one 16:9 composition, no character, caption or sound. Its files:
-
-- `scene.ts`: the entry and the `text.en` word table;
-- `timeline.ts`: `buildTimeline()`, the beat table of the change's design §4 generated from its formulas (156 legs, counters, lights, tags, state swaps, window results, ramps, clock runs), every movement end also a cue;
-- `frame.ts`: `frameAt(f)`, the whole stage at a frame from `f` and the rewind's object frame `objectFrame(f)`, as plain data;
-- `layout.ts`: positions and routes in 960 × 540 stage units, drawn × 2;
-- `stage.ts`: the two stage SVG layers built from the pieces, and the component props (window squares, failure-rate bar, clock, tokens);
-- `Scene.tsx`: only draws them, in the layer order rings, drop path, arrows and blocks, window, tokens, labels.
-
-Its words are at least 33 stage units (36 for state names, the take number and the counters), 11.7 px in the site's 341 px column on a 360 px phone; `test/scenes/circuit-breaker-topology-layout.test.ts` measures them with harfbuzzjs on `fonts/` and checks their placement at every frame. The pieces name Source Sans 3 "Source Sans 3" while `@remotion/google-fonts` registers it as "Source Sans Three", so `Scene.tsx` maps the stage trees' sans stack to the loaded family through `withSansFamily` (`src/brand/svg-fonts.ts`, shared with the request-relay scene below; `stage.ts` re-exports it so its own import path is unedited); without it the SVG words fall back to Helvetica.
-
-**The SDD request-relay scene** (`sdd-request-relay`, AB#144, a `takes` scene) shows one request played twice on one stage, with Balão (the logistics team, requester and approver) and Chaves (the developer) as the supporting cast beside Visor (the AI agent) at their shared laptop. Take 1: Balão asks, Chaves relays it to Visor, Visor writes the code alone with the six open questions sunk into it, and the first error comes back to Balão, who never saw those decisions. A rewind (badge `1` → `2`). Take 2: the same relay, then Visor lists the six questions in `proposal.md` instead of choosing; Chaves carries the sheet to Balão; Balão answers each question, stamps `GO`; Chaves carries it back, and only then does Visor implement. 1080 frames (36 s), one 16:9 composition, no caption or sound. Its files:
-
-- `scene.ts`: the entry and the `text.en` word table (`proposal.md`, `GO`, `?`, the take numbers);
-- `timeline.ts`: `makeTimeline(travel, fade)`, the beat table of the change's design §4 (acts, faces, emotes, trips, pops, fades, leaves, cues, the rewind's reverse entries), derived from `motion.travel` and `motion.fade` so a token change fails the pinned beat-table test;
-- `frame.ts`: `frameAt(f)` and the rewind's object frame `objectFrame(f)`, the whole stage as plain data; from the outro (980) every frame reads as frame 980, so the final hold (to 1079) is byte-identical;
-- `layout.ts`: positions and routes in 960 × 540 stage units, drawn × 2;
-- `stage.ts`: the five stage SVG layers built from the pieces (below, cast, sheet, tokens, above), words passed through `withSansFamily`;
-- `Scene.tsx`: only draws them, with the `Rings` and the `MotionPath` guides (P1, P2, P4).
-
-`SceneContract<TTimeline>` supplies common metadata and phase ranges (`from`, `to`, events with `at`), duration and outro. `SceneData` remains the legacy state-machine alias with `Timeline`: states, slots, call results and transition fires retain their window checks. `CatalogueScene` also accepts `FlowSceneData` with `kind: "flow"`; it needs no active states or slots. It accepts `TakesSceneData` with `kind: "takes"` and `SequenceSceneData` with `kind: "sequence"` too (above). The flow validator rejects unknown endpoints, invalid frames/ranges, trips crossing the outro, and impossible copy ownership/handoffs. There is no plug-in or graph-interpreter API.
-
-**The `sequence` kind.** A neutral scene whose phases run once, in order, with no take and no rewind (`kind: "sequence"`, `src/scenes/sequence-kind.ts`). The catalogue checks what it checks for a `takes` scene except the take order: every phase cites an article line, the cast rules (CAST-3, CAST-4) and the reading hold (SCN-4), through the same `checkCast` and `checkHold` that `takes-kind.ts` exports.
-
-**The SDD files scene** (`sdd-scene-2-files`, AB#144, a `sequence` scene) is the article's second scene, on scene 1's stage: Chaves types and the `openspec/` folder appears; Visor points and the change's four files (`proposal.md`, `design.md`, `tasks.md`, `spec.md`) come out of it; `proposal.md` lists six `?` and Balão answers them. Then, with nobody on stage acting (the reviewer is another agent), the first review flags four rows of `spec.md` and `tasks.md` (a `?` on the row and a jolt of the file) and a red `NO-GO` lands; the next version checks them; the second review flags two more rows and a second `NO-GO` lands; the fourth version checks them. Balão's `GO` stamp travels to the change, and only then does Visor write the code (the DataWeave `if`/`else if` chain as six code lines). 870 frames (29 s), one 16:9 composition, no caption or sound. Its files follow the request-relay scene's: `scene.ts` (the `text.en` table: the folder and file names, `NO-GO`, `GO`, `?`), `timeline.ts` (`makeTimeline(travel, fade)`, the beat table with every row change of the four files), `frame.ts` (`frameAt(f)`; from the outro, 770, every frame reads as 770), `layout.ts`, `stage.ts` (six stage layers: below, folder, files, cast, verdicts, above) and `Scene.tsx`.
-
-**The SDD archive scene** (`sdd-scene-3-archive`, AB#144, a `sequence` scene) is the article's third scene, on the earlier scenes' stage: with no cast member acting, the first change's folder travels off stage to a parked position and the living `book` gains an "exactly two fields" line; days later Balão speaks a second request with no text on screen, Visor points and a second folder pops, and the `book` jolts once as the proposal's impact section surfaces a breaking fact; with no actor acting, a single `?` finding is flagged on the second folder and then cleared (no `NO-GO` anywhere); Balão's `GO` stamp travels to the second folder and lands; Visor's `worked` emote plays the implementation; with no actor acting, the landed `GO` fades and the second folder travels off stage to park beside the first, and only then does the field-count pill read "exactly three fields"; Chaves, beside the book throughout, settles into `done`. 600 frames (20 s), one 16:9 composition, no caption or sound. Its files follow the earlier scenes': `scene.ts` (the `text.en` table: the field-count phrases, `GO`, `?`), `timeline.ts` (`makeTimeline(travel, fade)`, the beat table with every pop, trip, jolt, fade, leave and cue), `frame.ts` (`frameAt(f)`; from the outro, 500, every frame reads as 500), `layout.ts`, `stage.ts` (five stage layers: book, folders, cast, verdict, above) and `Scene.tsx`.
-
-**The Idempotent Receiver book scene** (`idempotent-receiver-book`, SW-160, a `takes` scene) shows the pattern as the book describes it, on the wiki page's book diagram: the Sender, the message channel (a `queueNode` without words, as the diagram draws it), the Idempotent Receiver's EIP icon and its store of processed IDs, empty at first. Take 1: the Sender sends order `42` once and the channel delivers it once; the receiver looks up the store (`?`: not there), processes it (green, checked) and stores `42`. A rewind (badge `1` → `2`). Take 2: the same order, sent once; a copy appears in the channel and both reach the receiver in turn; the first is processed and stored as before, the second finds `42` (the store comes into focus) and is set aside (orange); take 1's result fades in beside take 2's, the same effect. 900 frames (30 s), one 16:9 composition, no cast, caption or sound. Its files follow the earlier scenes' (`scene.ts`, `timeline.ts`, `frame.ts`, `layout.ts`, `stage.ts` with four layers: below, nodes, tokens, above, and `Scene.tsx`).
-
-**The EIP book scene type** (`src/scenes/eip-book.ts`) holds what every pattern's book scene draws, so the next ones (Dead Letter Channel, Correlation Identifier, Publish-Subscribe Channel) add mostly data: the lane (`LANE`), the text sizes (`BOOK_TEXT`), a message channel on the lane (`channelOnLane`), an EIP icon with its message arrow on the lane (`iconOnLane`, from `ICON_ARROW_Y`), the message token (`messageToken`), and the store empty or holding an ID (`emptyStore`, `storedId`). It draws only through the package's pieces. A generic stage and frame builder waits for the second book scene, when two patterns show what is common.
-
-**The Idempotent Receiver Mule scene** (`idempotent-receiver-mule`, SW-160, a `takes` scene) shows the page's caveat: the Idempotent Message Validator stores the ID when it accepts the message and does not remove it if the flow fails afterward. On the page's charge-flow diagram, left to right: Balão (the client), the `HTTP Listener`, the `Idempotent Message Validator` with its object store under it, and the `Simulated charge` with its statement of charges under it. Take 1: Balão asks for the charge of an order; the validator looks up its store (`?`: not there), stores the `orderId` and lets the request through; the charge goes through (one statement row, count `1`), `200` comes back and Balão is pleased (`worked`). Balão asks again: the validator finds the `orderId` (the store comes into focus), the request turns orange and `409` comes back; still one charge. A rewind (badge `1` → `2`). Take 2: the same request and lookup; the validator stores the `orderId`; storing the charge fails (the request turns red), `500` comes back and Balão shows the `problem` emote; the `orderId` stays in the store, the retry gets the same `409`, and the statement ends at `0`, take 1's `1` faded in beside it: the order is never charged. 1350 frames (45 s), one 16:9 composition, Balão the one cast member, no caption or sound. Its files follow the book scene's (`scene.ts`, `timeline.ts`, `frame.ts`, `layout.ts`, `stage.ts` with five layers: below, nodes, cast, tokens, above, and `Scene.tsx`).
-
-**The EIP Mule scene type** (`src/scenes/eip-mule.ts`) holds what every pattern's Mule scene draws: a component box with the diagram's name at 33 units (`component`, `MULE_TEXT`), a token's rest above a component (`restAbove`, `ABOVE_GAP`), and the client, Balão facing the flow (`client`). It reuses the book scene type's token and store and draws only through the package's pieces. A generic Mule stage and frame builder waits for the second Mule scene.
-
-Pub-sub separates `text.ts`, `timeline.ts` and pure `flow.ts` from its data entry. Half-open ownership intervals transfer each token atomically at split/arrival/ACK/NACK boundaries. Caption windows use phase ids internally, never as visible labels; captions and labels are frozen against source fixtures. Both media scripts consume only common phase ends and duration, without React or fonts.
+`src/brand/` holds React components for [Remotion](https://www.remotion.dev) and their frame logic. They are not in the npm package yet; they are to be published as `./motion`. Until then the videos repository keeps a copy of the folder, so a change here is copied there ([ADR 0012](docs/adr/0012-videos-in-their-own-repository.md)).
 
 The components take every colour and size from the tokens, and what is visible at a frame (arrow progress, travelling tokens, focus and dimming, captions, countdown, call results) comes from pure functions in `src/brand/motion.ts`, which the tests check without rendering.
 
-The stage every scene shares is in the `scene.*` tokens (0.12.0), in composition pixels (the 16:9 composition is 1920 x 1080) and the same in every format:
+The stage a video scene is drawn on is in the `scene.*` tokens (0.12.0), in composition pixels (the 16:9 composition is 1920 x 1080) and the same in every format:
 
 | Token | Value | What |
 |---|---|---|
@@ -466,7 +383,7 @@ const github = toSvg(el("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "
 |---|---|
 | `visor` `holdsSheet`, `facing` | Visor holds a sheet and faces left or right (see The cast and the emotes); `VISOR_FACINGS`, `VisorFacing` and `VisorHeldSheet` from the root entry |
 | `questionToken` | the open question as an object; `PIECE_NAMES` has 64 names, ending with `headline`, `questionToken`, so a check of the exact list or an exhaustive `switch` over `PieceName` must add it |
-| `scene.*` tokens | the stage rings and the dashed motion path (see How a scene is built), the seventeenth token group: `tokens.scene` and `--ds-scene-*` in `tokens.css` |
+| `scene.*` tokens | the stage rings and the dashed motion path (see Motion components), the seventeenth token group: `tokens.scene` and `--ds-scene-*` in `tokens.css` |
 
 `pill` and `sheet` moved from `src/pieces/library.ts` to `src/pieces/paper.ts` unchanged; the root entry exports them as before.
 
@@ -539,19 +456,20 @@ Project-wide decisions are recorded as ADRs in [`docs/adr/`](docs/adr/README.md)
 - **Animations are code, made with Remotion.** A scene is React components and data, so a correction is a re-render and every format and language comes from one composition. AI video generators were rejected because their outputs are not consistent between clips. [ADR 0001](docs/adr/0001-remotion-for-motion.md)
 - **One token source.** Colours, type, outline, shadow and motion timings live in one file; the site, the animations and the SVG scripts read generated exports instead of keeping their own copies. [ADR 0002](docs/adr/0002-one-token-source.md)
 - **One visual language, fixed colour meanings.** Green is always healthy, orange always blocked, red always the failure path, so a reader learns the code once. Rotated text is allowed since the 2026-10-23 amendment. [ADR 0003](docs/adr/0003-visual-language-and-colour-meaning.md)
-- **Scenes illustrate an approved source.** Every string on screen comes from a published article, or from a post or page the owner approved, so a scene or piece never says more than the reviewed text. Catalogue scenes still come from published articles. [ADR 0004](docs/adr/0004-scenes-illustrate-published-articles.md)
+- **Scenes illustrate an approved source.** Every string on screen comes from a published article, or from a post or page the owner approved, so a scene or piece never says more than the reviewed text. Video scenes still come from published articles. [ADR 0004](docs/adr/0004-scenes-illustrate-published-articles.md)
 - **Neutral videos, told by a fixed cast.** One video for both languages, no words on screen, a caption only when the motion cannot explain itself, and every gesture tied to an article line. [ADR 0005](docs/adr/0005-neutral-videos-and-the-cast.md)
 - **Three token layers.** Primitive, semantic and component tokens, with the brand palette measured for AA contrast in both themes and the states under `color.state.*`. [ADR 0006](docs/adr/0006-three-layer-tokens-and-brand-colour.md)
 - **Mira and the pillar cast.** A protagonist and four pillar characters replace the engineering-role cast; since its amendment of 2026-11-12, two supporting characters, Balão and Chaves, tell the requester and the developer. [ADR 0007](docs/adr/0007-mira-and-the-pillar-cast.md)
 - **Type inside the image.** Every written SVG embeds a subset of the Source faces its text uses, so readers see Source through `<img>`. [ADR 0008](docs/adr/0008-type-inside-the-image.md)
 - **One piece grammar.** No hard shadow, white bodies, one accent, colour only where it means something, ink muted on dark; a test checks every piece. [ADR 0009](docs/adr/0009-one-piece-grammar.md)
+- **Videos in their own repository.** This library keeps the pieces, the cast, the tokens, the fonts, the cover command and the motion components; the scenes live in the private repository `brunosouzas/brunosouzas-videos`, where the scene rules of ADRs 0001, 0004, 0005 and 0007 apply. [ADR 0012](docs/adr/0012-videos-in-their-own-repository.md)
 
 ## How this project is built
 
 - Changes are specified first with [OpenSpec](https://github.com/Fission-AI/OpenSpec): active changes in [`openspec/changes/`](openspec/changes/), the current behaviour in [`openspec/specs/`](openspec/specs/).
 - Decisions: [`docs/adr/`](docs/adr/README.md).
 - Order of work: [`docs/roadmap.md`](docs/roadmap.md).
-- Evidence from experiments: [`docs/spikes/`](docs/spikes/).
+- Evidence from experiments: [`docs/spikes/`](docs/spikes/). The evidence of the video scenes stays in this history, at commit [`ef30ec7`](https://github.com/brunosouzas/signwright/tree/ef30ec7/docs/spikes).
 
 ## Security
 
@@ -559,10 +477,10 @@ No secrets, credentials or telemetry belong in this repository. Report a vulnera
 
 ## Contributing
 
-Issues and pull requests are welcome, especially corrections and ideas for the components. The scenes illustrate the author's own articles, so new scenes come from the blog.
+Issues and pull requests are welcome, especially corrections and ideas for the components. Video scenes are not made here: they illustrate the author's own articles and live in the private repository `brunosouzas/brunosouzas-videos` ([ADR 0012](docs/adr/0012-videos-in-their-own-repository.md)).
 
 ## Licence
 
 Code and tokens: [Apache-2.0](LICENSE). The identity (the look of brunosouzas.com) is also the look of the author's other products, such as [stackledger](https://github.com/brunosouzas/stackledger), whose generated sites carry it. The licence does not grant use of the name or of the brunosouzas.com identity as someone else's brand: to build your own, fork it and change the token values.
 
-The animations use [Remotion](https://www.remotion.dev), which has its own licence: free for individuals and for companies of up to three people, a company licence above that ([terms](https://www.remotion.dev/docs/license)). Check it before you render with this code at work.
+The motion components in `src/brand/`, and the videos made with them in `brunosouzas/brunosouzas-videos`, use [Remotion](https://www.remotion.dev), which has its own licence: free for individuals and for companies of up to three people, a company licence above that ([terms](https://www.remotion.dev/docs/license)). Check it before you render with this code at work.

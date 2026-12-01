@@ -4,22 +4,22 @@ Tests are vitest unit tests (`npx vitest run <file>`).
 
 ## 1. Brand tests stop depending on scenes (while the scenes still exist)
 
-- [ ] 1.1 Add `test/fixtures/state-timeline.ts` and change `test/brand/motion.test.ts` as in the design. Verify `npx vitest run test/brand/motion.test.ts` for "Focus changes to the next state", "Between two phases", "Intro and outro", "Pop-in during the intro", "OPEN between its two phases", "Results persist, then reset", "Before the state's first phase"; "Caption follows the active state", "Caption outside phases", "Pill after its arrow" and "Transition that fires twice"; the arrow, token, countdown and ring-radii tests still pass.
-- [ ] 1.2 Change `test/brand/flow-motion.test.ts`: "Stationary path and return placement" and "Token path cannot yield a point" pass without a scene import.
-- [ ] 1.3 Change `test/brand/svg-fonts.test.ts`: describe "Sans family mapping for SVG words": "Sans mapped, mono kept" and "Tree without words" pass without a scene import.
-- [ ] 1.4 Change `test/brand/no-colour-literals.test.ts` as in the design ("Colour literal in a component", "Real sources are clean", "Component source reads the tokens") and add "Flow shapes drawn from the tokens" to `test/brand/flow-components.test.ts`. Verify both files; "Component source reads the tokens" fails when one `outline.small` of a listed component is replaced by `3` in a scratch edit.
-- [ ] 1.5 Rename in `test/brand/stage-rings.test.ts` the describe to "Rings read the scene tokens" and its tests ("Rings of 0.11.0 kept", "No ring constant in the component") and update the comment of `test/brand/token-radius.test.ts`; "Default unchanged", "Smaller token" and "Bad radius" pass there, and "Source families loaded" and "No Lato left" in `test/brand/fonts.test.ts`.
-- [ ] 1.6 For `illustration-pieces`, "Frozen outputs after the change": `npx vitest run test/pieces/frozen.test.ts test/brand/stage-rings.test.ts test/scripts/cover.test.ts test/pieces/brand-pieces.test.ts` passes; "Stamp calls of 0.12.0 unchanged" is the stamp test of `test/pieces/frozen.test.ts`.
+- [x] 1.1 Add `test/fixtures/state-timeline.ts` and change `test/brand/motion.test.ts` as in the design. Verify `npx vitest run test/brand/motion.test.ts` for "Focus changes to the next state", "Between two phases", "Intro and outro", "Pop-in during the intro", "OPEN between its two phases", "Results persist, then reset", "Before the state's first phase"; "Caption follows the active state", "Caption outside phases", "Pill after its arrow" and "Transition that fires twice"; the arrow, token, countdown and ring-radii tests still pass.
+- [x] 1.2 Change `test/brand/flow-motion.test.ts`: "Stationary path and return placement" and "Token path cannot yield a point" pass without a scene import.
+- [x] 1.3 Change `test/brand/svg-fonts.test.ts`: describe "Sans family mapping for SVG words": "Sans mapped, mono kept" and "Tree without words" pass without a scene import.
+- [x] 1.4 Change `test/brand/no-colour-literals.test.ts` as in the design ("Colour literal in a component", "Real sources are clean", "Component source reads the tokens") and add "Flow shapes drawn from the tokens" to `test/brand/flow-components.test.ts`. Verify both files; "Component source reads the tokens" fails when one `outline.small` of a listed component is replaced by `3` in a scratch edit.
+- [x] 1.5 Rename in `test/brand/stage-rings.test.ts` the describe to "Rings read the scene tokens" and its tests ("Rings of 0.11.0 kept", "No ring constant in the component") and update the comment of `test/brand/token-radius.test.ts`; "Default unchanged", "Smaller token" and "Bad radius" pass there, and "Source families loaded" and "No Lato left" in `test/brand/fonts.test.ts`.
+- [x] 1.6 For `illustration-pieces`, "Frozen outputs after the change": `npx vitest run test/pieces/frozen.test.ts test/brand/stage-rings.test.ts test/scripts/cover.test.ts test/pieces/brand-pieces.test.ts` passes; "Stamp calls of 0.12.0 unchanged" is the stamp test of `test/pieces/frozen.test.ts`.
 
 ## 2. Remove the video code
 
-- [ ] 2.1 Delete the files of the design's "Deleted" table, except the two specs (the archive removes them). Verify `git diff --name-status origin/main...HEAD` shows exactly them as deleted and nothing under `src/brand/`, `src/pieces/`, `src/fonts/`, `fonts/` or `tokens/` changed.
-- [ ] 2.2 Remove the three scripts and `@remotion/cli` (`npm uninstall @remotion/cli`). Verify `npm ci`, `npm ls @remotion/cli` shows empty, and `package.json` differs from base only in those four lines.
+- [x] 2.1 Delete the files of the design's "Deleted" table, except the two specs (the archive removes them). Verify `git diff --name-status origin/main...HEAD` shows exactly them as deleted and nothing under `src/brand/`, `src/pieces/`, `src/fonts/`, `fonts/` or `tokens/` changed.
+- [x] 2.2 Remove the three scripts and `@remotion/cli` (`npm uninstall @remotion/cli`). Verify `npm ci`, `npm ls @remotion/cli` shows empty, and `package.json` differs from base only in those four lines.
 
 ## 3. Documents
 
-- [ ] 3.1 Write ADR 0012; update the ADR index and the status lines of 0001, 0004, 0005 and 0007. Verify with `git diff docs/adr` that no other ADR text changed.
-- [ ] 3.2 Update `README.md`, `AGENTS.md`, `openspec/config.yaml`, `docs/architecture.md` and `docs/roadmap.md` as in the design. Verify `git grep -nE "src/scenes|src/Root|npm run (stills|render|studio)" -- README.md AGENTS.md openspec/config.yaml docs/architecture.md` finds nothing.
+- [x] 3.1 Write ADR 0012; update the ADR index and the status lines of 0001, 0004, 0005 and 0007. Verify with `git diff docs/adr` that no other ADR text changed.
+- [x] 3.2 Update `README.md`, `AGENTS.md`, `openspec/config.yaml`, `docs/architecture.md` and `docs/roadmap.md` as in the design. Verify `git grep -nE "src/scenes|src/Root|npm run (stills|render|studio)" -- README.md AGENTS.md openspec/config.yaml docs/architecture.md` finds nothing.
 
 ## 4. Archive
 
