@@ -170,6 +170,18 @@ describe("Caption at a frame", () => {
     }
   });
 
+  test("Caption fades in", () => {
+    const [first, second] = timeline.phases;
+    expect([first.from, second.from]).toEqual([40, 245]);
+    for (const { state, from } of [first, second]) {
+      for (const share of [0, 0.25, 0.5, 1]) {
+        const caption = captionAt(from + motion.fade * share, timeline.phases);
+        expect(caption?.state).toBe(state);
+        expect(caption?.opacity).toBeCloseTo(share, 10);
+      }
+    }
+  });
+
   test("Caption outside phases", () => {
     expect(timeline.phases[0].from).toBe(40);
     expect(captionAt(0, timeline.phases)).toBeNull();

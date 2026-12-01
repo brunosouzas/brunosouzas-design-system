@@ -5,21 +5,6 @@ Provides the reusable animation pieces of the visual language (blocks, pills, ar
 
 ## Requirements
 
-### Requirement: Components take values only from the tokens
-Every colour, and every value a token group defines (outlines, shadows, radii, fonts, motion timings), SHALL come from the generated TypeScript tokens. Files under `src/brand/` and `src/scenes/` SHALL contain no colour literal (`#` with three or six hex digits, `rgb(`, `hsl(`); `transparent` and `none` are allowed. The component constants listed in the design stay in code; choreography frames belong to the scene's timeline.
-
-#### Scenario: Colour literal in a component
-- **WHEN** a component file contains `#FF8A3D`, or another contains `rgb(255, 138, 61)`
-- **THEN** the component test fails and names each file and line
-
-#### Scenario: Real sources are clean
-- **WHEN** the test scans the repository's `src/brand/` and `src/scenes/`
-- **THEN** it reports no colour literal, and no file reads a top-level state colour (`color.healthy` … `color.failFast`) instead of `color.state.*`
-
-#### Scenario: Token change reaches the components
-- **WHEN** `color.ink` changes in the source and the tokens are rebuilt
-- **THEN** a still rendered afterwards draws outlines in the new ink, and with the `shadow` tokens at 0 it shows no offset shadow
-
 ### Requirement: Self-drawing arrow
 An arrow SHALL be invisible before its draw frame (set by the scene's timeline), draw its path from start to end over `motion.drawArrow` frames, and show its arrowhead only once fully drawn. It then stays drawn until the end of the composition.
 
@@ -62,22 +47,22 @@ Focus SHALL give each state block an opacity factor and a scale factor, multipli
 - **THEN** every block's opacity factor is 1; in the intro every scale factor is 1, and in the outro the last state in focus keeps `motion.focusScale` and the others are at 1
 
 #### Scenario: Pop-in during the intro
-- **WHEN** the circuit-breaker scene is at frame 10
+- **WHEN** the test fixture timeline (`test/fixtures/state-timeline.ts`) is at frame 10
 - **THEN** the CLOSED block is mid pop-in (opacity and scale come from its pop-in, since both focus factors are 1) and the HALF_OPEN block, whose pop-in starts at 22, is not visible
 
 ### Requirement: State block contents at a frame
 A state block SHALL show one slot per call its scene allows. While a phase of its state runs, and after it until the state's next phase starts, the slots hold that phase's results that have happened, in order, and the rest are `empty`. When the state's next phase starts, the slots restart empty. Before the state's first phase, every slot is `empty` and a countdown is empty.
 
 #### Scenario: OPEN between its two phases
-- **WHEN** the circuit-breaker scene is at frame 620 (end of the second OPEN phase)
+- **WHEN** the test fixture timeline (`test/fixtures/state-timeline.ts`) is at frame 620 (end of the second OPEN phase)
 - **THEN** the OPEN block shows 2 `blocked` and 2 `empty` slots, and its countdown is empty
 
 #### Scenario: Results persist, then reset
-- **WHEN** the circuit-breaker scene is at frame 400 and then at frame 840
+- **WHEN** the test fixture timeline (`test/fixtures/state-timeline.ts`) is at frame 400 and then at frame 840
 - **THEN** at 400 the CLOSED block still shows the 8 results of its first phase; at 840 it shows 1 `ok` and 7 `empty`
 
 #### Scenario: Before the state's first phase
-- **WHEN** the circuit-breaker scene is at frame 100
+- **WHEN** the test fixture timeline (`test/fixtures/state-timeline.ts`) is at frame 100
 - **THEN** the OPEN block shows 4 `empty` slots and an empty countdown, and the HALF_OPEN block 3 `empty` slots
 
 ### Requirement: Call results and countdown
@@ -115,15 +100,7 @@ A reusable token SHALL support scene-supplied stationary points and path travel 
 #### Scenario: Token path cannot yield a point
 - **GIVEN** path evaluation returns no point
 - **WHEN** a routed token is placed
-- **THEN** no token is drawn and the renderer does not dereference a null point; missing scene routes are separately rejected by flow validation
-
-### Requirement: Failure and confirmation contrast
-Checks SHALL be white squares with ink checks. From the invoice failure on, the Invoice consumer block SHALL be filled with `color.state.failure` and carry a white square with an ink cross, sized and placed like the ACK checks. The return path and returned token outline SHALL use `color.state.failure`, other outlines ink; tokens SHALL be filled with `color.state.caller`. Other blocks SHALL stay healthy; no mark SHALL take its block's hue.
-
-#### Scenario: Failure stays local and marks remain visible
-- **GIVEN** the invoice failure and NACK frames
-- **WHEN** scene appearance data and review stills are inspected
-- **THEN** only the invoice block turns `color.state.failure`, with a white square and ink cross, and only invoice has the red return path/token outline; payment, inventory and API checks remain white/ink against green application blocks; every token is filled with `color.state.caller`; there is no orange blocked path or red publisher
+- **THEN** no token is drawn and the renderer does not dereference a null point
 
 ### Requirement: Cast timing helpers
 `src/brand/cast-motion.ts` SHALL export the pure helpers of design §7: `emotePop` (Remotion `spring` with `cast.emotePop`), `leave`, `blinking`, `breathe`, `squashAfter` and `hop`, with the formulas, defaults and input checks given there. The spring's values SHALL come from the tokens, so the no-colour-literal and token rules of the components apply to the file.
@@ -149,7 +126,7 @@ Checks SHALL be white squares with ink checks. From the invoice failure on, the 
 - **THEN** the hop gives 0, 60 and 0, and the blink false, true, true and false
 
 ### Requirement: Scene fonts
-The scenes SHALL load Source Sans 3 (400, 700, 900) and Source Code Pro (400, 700) through `@remotion/google-fonts`, in the font module `src/brand/fonts.ts`, and compose each loaded family with its token stack (`font.sans`, `font.mono`). No file under `src/` loads Lato. Tests and scripts never import the font module, so they need no network.
+The motion components' font module, `src/brand/fonts.ts`, SHALL load Source Sans 3 (400, 700, 900) and Source Code Pro (400, 700) through `@remotion/google-fonts` and compose each loaded family with its token stack (`font.sans`, `font.mono`). No file under `src/` loads Lato. Tests and scripts never import the font module, so they need no network.
 
 #### Scenario: Source families loaded
 - **WHEN** the test reads `src/brand/fonts.ts`
@@ -196,24 +173,6 @@ The scenes SHALL load Source Sans 3 (400, 700, 900) and Source Code Pro (400, 70
 - **GIVEN** `values` `{ ringRadius: 1, ringStep: 1, ringReach: 1 }`
 - **WHEN** `stageRingRadii(1001, 10, values)` and `stageRingRadii(1002, 10, values)` are called
 - **THEN** the first returns 1000 radii, 1 to 1000, and the second throws a `RangeError` naming `values.ringStep`
-
-### Requirement: Stage rings from the scene tokens
-The `Rings` component SHALL draw one circle per `stageRingRadii(width, height)` radius, centred on its `cx`, `cy`, with no fill, stroked `color.ring` at `scene.ringWidth`, over a `color.panel` rect, fading in as today, and SHALL keep no ring constant of its own. The circuit-breaker and publish-subscribe scenes SHALL draw the same rings as in 0.11.0.
-
-#### Scenario: Existing scenes keep their rings
-- **GIVEN** `test/fixtures/scene-rings-0.11.0.json`, written before any change from the 0.11.0 constants (first radius 100, step 34, reach 1.2) for the 16:9 and 4:5 frames of `circuit-breaker-states` and `publish-subscribe`
-- **WHEN** `stageRingRadii` is called with each entry's width and height
-- **THEN** it returns the pinned radii, and `scene.ringWidth` equals the pinned stroke width 2.5
-
-#### Scenario: No ring constant in the component
-- **GIVEN** `src/brand/components.tsx` after the change
-- **WHEN** the test reads it
-- **THEN** it declares none of `RING_FIRST_RADIUS`, `RING_STEP`, `RING_STROKE`, `RING_REACH`, and the `Rings` component calls `stageRingRadii` and reads `scene.ringWidth`
-
-#### Scenario: Same stills (local)
-- **GIVEN** the stills of `circuit-breaker-states` and `publish-subscribe` rendered at the base commit (`d162a39`, 0.11.0) and at the change's head, on the same machine
-- **WHEN** their SHA-256 are compared, still by still
-- **THEN** every pair is equal
 
 ### Requirement: Dashed motion path
 A `MotionPath` component SHALL draw a scene-supplied SVG path at a scene-supplied opacity, with no fill, stroked `scene.pathColor` at `scene.pathWidth`, dashed `scene.pathDash` / `scene.pathGap` with round caps, in composition pixels, reading no frame itself. A pure helper SHALL give the opacity from a frame, a fade-in range and an optional fade-out range, rising and falling linearly; at opacity 0 nothing is drawn.
@@ -285,7 +244,7 @@ The failure-rate bar SHALL throw a `RangeError` naming the prop for a `rate` out
 #### Scenario: Default unchanged
 - **GIVEN** a token style computed without `radius`
 - **WHEN** it is read
-- **THEN** its radius is 17 and every other field equals today's, and the publish-subscribe tests pass without edits
+- **THEN** its radius is 17 and every other field equals the 0.12.0 style written out in the test
 
 #### Scenario: Smaller token
 - **GIVEN** `radius` 10
@@ -297,8 +256,44 @@ The failure-rate bar SHALL throw a `RangeError` naming the prop for a `rate` out
 - **WHEN** the style is computed
 - **THEN** each throws a `RangeError` naming `radius`
 
-### Requirement: Sans family for SVG words in a frame
-`src/brand/` SHALL export `withSansFamily(node, family)`, a pure function returning a copy of a piece tree in which every `font-family` equal to the `font.sans` token stack becomes `family`, leaving every other attribute, node and family unchanged, so SVG words draw in the face Remotion loads. Scenes that draw piece trees in a frame SHALL pass their words through it.
+### Requirement: Component values come from the tokens
+Every colour, and every value a token group defines (outlines, shadows, radii, fonts, motion timings), SHALL come from the generated TypeScript tokens. Files under `src/brand/` SHALL contain no colour literal (`#` with three or six hex digits, `rgb(`, `hsl(`); `transparent` and `none` are allowed. The component constants stay in code; choreography frames belong to the timeline the caller supplies.
+
+#### Scenario: Colour literal in a component
+- **WHEN** a component file contains `#FF8A3D`, or another contains `rgb(255, 138, 61)`
+- **THEN** the component test fails and names each file and line
+
+#### Scenario: Real sources are clean
+- **WHEN** the test scans the repository's `src/brand/`
+- **THEN** it reports no colour literal, and no file reads a top-level state colour (`color.healthy` … `color.failFast`) instead of `color.state.*`
+
+#### Scenario: Flow shapes drawn from the tokens
+- **WHEN** the drawing data of the exchange, queue and tagged container shapes is read
+- **THEN** each outline is the built `color.ink` and each shadow the built `shadow.block`, which is 0
+
+#### Scenario: Component source reads the tokens
+- **WHEN** the test reads `src/brand/components.tsx` and `src/brand/flow-components.tsx`
+- **THEN** `InkBlock` reads `outline.block`, `radius.block` and `shadow.block`; `Pill` and `ContainerTab` read `outline.small`, `radius.pill` and `shadow.pill`; `CallSquare` reads `outline.small`, `radius.small` and `shadow.small`; `Tokens` reads `outline.small` and `shadow.small`; `Arrow` reads `outline.arrow`; `Countdown` reads `outline.small`; and no `strokeWidth`, `border`, `borderRadius` or `boxShadow` starts with a number
+
+### Requirement: Rings read the scene tokens
+The `Rings` component SHALL draw, over a `color.panel` rect, one circle per `stageRingRadii(width, height)` radius, centred on `cx`, `cy`, with no fill, stroked `color.ring` at `scene.ringWidth`. The circles' opacity SHALL be `fadeIn(frame, fade)`: 0 up to the range's first frame, then linear to 1 at its second; the rect does not fade. The component SHALL keep no ring constant of its own. For 16:9 and 4:5 frames it SHALL draw the rings of 0.11.0.
+
+#### Scenario: Rings of 0.11.0 kept
+- **GIVEN** `test/fixtures/scene-rings-0.11.0.json`, written before any change from the 0.11.0 constants (first radius 100, step 34, reach 1.2) for the 16:9 and 4:5 frames of two 0.11.0 scenes
+- **WHEN** `stageRingRadii` is called with each entry's width and height
+- **THEN** it returns the pinned radii, and `scene.ringWidth` equals the pinned stroke width 2.5
+
+#### Scenario: No ring constant in the component
+- **GIVEN** `src/brand/components.tsx` after the change
+- **WHEN** the test reads it
+- **THEN** it declares none of `RING_FIRST_RADIUS`, `RING_STEP`, `RING_STROKE`, `RING_REACH`, and the `Rings` component calls `stageRingRadii` and reads `scene.ringWidth`
+
+#### Scenario: Rings drawn over the panel and faded in
+- **WHEN** the test reads the `Rings` component in `src/brand/components.tsx`, and `fadeIn` over the range 0 to 20 at frames -1, 0, 10, 20 and 25
+- **THEN** a rect of the frame's size filled `color.panel` comes before a group with no fill, stroked `color.ring` at `scene.ringWidth`, with the opacity `fadeIn(frame, fade)` of the current frame, holding one circle per radius at `cx`, `cy`; and `fadeIn` gives 0, 0, 0.5, 1 and 1
+
+### Requirement: Sans family mapping for SVG words
+`src/brand/` SHALL export `withSansFamily(node, family)`, a pure function returning a copy of a piece tree in which every `font-family` equal to the `font.sans` token stack becomes `family`, leaving every other attribute, node and family unchanged, so SVG words draw in the face Remotion loads.
 
 #### Scenario: Sans mapped, mono kept
 - **GIVEN** a tree holding a `diagramBox` word in the sans stack and an `edgeLabel` code span in the mono stack
@@ -310,7 +305,29 @@ The failure-rate bar SHALL throw a `RangeError` naming the prop for a `rate` out
 - **WHEN** `withSansFamily` runs
 - **THEN** it returns a tree deep-equal to the input
 
-#### Scenario: Every scene word mapped
-- **GIVEN** the stage layers of the relay scene at frames 129, 849 and 1079 and of the topology scene at 389, 949 and 1919
-- **WHEN** each passes through `withSansFamily`
-- **THEN** each layer held the sans stack before and holds none after
+### Requirement: Caption at a frame
+`captionAt(frame, phases)` SHALL return no caption before the first phase starts, and from then on the state of the latest phase that has started. Its opacity SHALL rise linearly from 0 at that phase's start to 1 `motion.fade` frames after it, and stay 1.
+
+#### Scenario: Caption follows the active state
+- **WHEN** it is read at the middle frame and the `to` frame of each phase of the test fixture timeline (`test/fixtures/state-timeline.ts`)
+- **THEN** it gives that phase's state at opacity 1
+
+#### Scenario: Caption fades in
+- **WHEN** it is read at the start of the first two phases of that timeline (frames 40 and 245), and a quarter, half and all of `motion.fade` after each
+- **THEN** it gives that phase's state at opacity 0, 0.25, 0.5 and 1
+
+#### Scenario: Caption outside phases
+- **WHEN** it is read at frames 0, 39, 220, 380 and 950 of that timeline, whose first phase starts at 40
+- **THEN** 0 and 39 give no caption, and 220, 380 and 950 give `closed`, `open` and `closed` at opacity 1
+
+### Requirement: Pill pop-in frame
+`pillAt(timeline, transition)` SHALL give the frame `pillDelay` frames after the transition's arrow starts drawing, which is `arrowLead` frames before the transition first fires.
+
+#### Scenario: Pill after its arrow
+- **WHEN** `arrowDrawAt` and `pillAt` are read for `toOpen`, `toHalf`, `halfToOpen` and `halfToClosed` of the test fixture timeline (`arrowLead` 18, `pillDelay` 8)
+- **THEN** the arrows start at 197, 362, 497 and 772, and the pills at 205, 370, 505 and 780
+
+#### Scenario: Transition that fires twice
+- **GIVEN** that timeline, where `toHalf` fires at 380 and 630
+- **WHEN** `pillAt` is read for `toHalf`
+- **THEN** it gives 370, from the first fire only

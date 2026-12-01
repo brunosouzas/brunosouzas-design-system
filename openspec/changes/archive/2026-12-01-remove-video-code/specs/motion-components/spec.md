@@ -20,7 +20,7 @@ Every colour, and every value a token group defines (outlines, shadows, radii, f
 - **THEN** `InkBlock` reads `outline.block`, `radius.block` and `shadow.block`; `Pill` and `ContainerTab` read `outline.small`, `radius.pill` and `shadow.pill`; `CallSquare` reads `outline.small`, `radius.small` and `shadow.small`; `Tokens` reads `outline.small` and `shadow.small`; `Arrow` reads `outline.arrow`; `Countdown` reads `outline.small`; and no `strokeWidth`, `border`, `borderRadius` or `boxShadow` starts with a number
 
 ### Requirement: Rings read the scene tokens
-The `Rings` component SHALL draw one circle per `stageRingRadii(width, height)` radius, centred on its `cx`, `cy`, with no fill, stroked `color.ring` at `scene.ringWidth`, over a `color.panel` rect, fading in as today, and SHALL keep no ring constant of its own. For 16:9 and 4:5 frames it SHALL draw the rings of 0.11.0.
+The `Rings` component SHALL draw, over a `color.panel` rect, one circle per `stageRingRadii(width, height)` radius, centred on `cx`, `cy`, with no fill, stroked `color.ring` at `scene.ringWidth`. The circles' opacity SHALL be `fadeIn(frame, fade)`: 0 up to the range's first frame, then linear to 1 at its second; the rect does not fade. The component SHALL keep no ring constant of its own. For 16:9 and 4:5 frames it SHALL draw the rings of 0.11.0.
 
 #### Scenario: Rings of 0.11.0 kept
 - **GIVEN** `test/fixtures/scene-rings-0.11.0.json`, written before any change from the 0.11.0 constants (first radius 100, step 34, reach 1.2) for the 16:9 and 4:5 frames of two 0.11.0 scenes
@@ -31,6 +31,10 @@ The `Rings` component SHALL draw one circle per `stageRingRadii(width, height)` 
 - **GIVEN** `src/brand/components.tsx` after the change
 - **WHEN** the test reads it
 - **THEN** it declares none of `RING_FIRST_RADIUS`, `RING_STEP`, `RING_STROKE`, `RING_REACH`, and the `Rings` component calls `stageRingRadii` and reads `scene.ringWidth`
+
+#### Scenario: Rings drawn over the panel and faded in
+- **WHEN** the test reads the `Rings` component in `src/brand/components.tsx`, and `fadeIn` over the range 0 to 20 at frames -1, 0, 10, 20 and 25
+- **THEN** a rect of the frame's size filled `color.panel` comes before a group with no fill, stroked `color.ring` at `scene.ringWidth`, with the opacity `fadeIn(frame, fade)` of the current frame, holding one circle per radius at `cx`, `cy`; and `fadeIn` gives 0, 0, 0.5, 1 and 1
 
 ### Requirement: Sans family mapping for SVG words
 `src/brand/` SHALL export `withSansFamily(node, family)`, a pure function returning a copy of a piece tree in which every `font-family` equal to the `font.sans` token stack becomes `family`, leaving every other attribute, node and family unchanged, so SVG words draw in the face Remotion loads.
@@ -46,11 +50,15 @@ The `Rings` component SHALL draw one circle per `stageRingRadii(width, height)` 
 - **THEN** it returns a tree deep-equal to the input
 
 ### Requirement: Caption at a frame
-`captionAt(frame, phases)` SHALL return no caption before the first phase starts, and from then on the state of the latest phase that has started, fully opaque once `motion.fade` frames have passed since that start.
+`captionAt(frame, phases)` SHALL return no caption before the first phase starts, and from then on the state of the latest phase that has started. Its opacity SHALL rise linearly from 0 at that phase's start to 1 `motion.fade` frames after it, and stay 1.
 
 #### Scenario: Caption follows the active state
 - **WHEN** it is read at the middle frame and the `to` frame of each phase of the test fixture timeline (`test/fixtures/state-timeline.ts`)
 - **THEN** it gives that phase's state at opacity 1
+
+#### Scenario: Caption fades in
+- **WHEN** it is read at the start of the first two phases of that timeline (frames 40 and 245), and a quarter, half and all of `motion.fade` after each
+- **THEN** it gives that phase's state at opacity 0, 0.25, 0.5 and 1
 
 #### Scenario: Caption outside phases
 - **WHEN** it is read at frames 0, 39, 220, 380 and 950 of that timeline, whose first phase starts at 40

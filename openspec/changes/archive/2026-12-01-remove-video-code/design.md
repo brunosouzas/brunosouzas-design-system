@@ -38,12 +38,12 @@ Three brand tests import scenes and one scans them. Tests move before the scenes
 
 | Test | Change |
 |---|---|
-| `test/brand/motion.test.ts` | imports `test/fixtures/state-timeline.ts`, a frozen copy of the circuit-breaker timeline (`StateId`, phases, `timeline`; no words), so every frame and expected value stands. It also takes, from `test/scenes/circuit-breaker.test.ts`, the three "State block contents" tests, the two caption tests (without the text-table assertions; describe "Caption at a frame") and the draw and pill frames, as "Pill after its arrow" plus the new "Transition that fires twice" (describe "Pill pop-in frame"): they are the only tests of `blockContents`, `captionAt` and `pillAt` |
+| `test/brand/motion.test.ts` | imports `test/fixtures/state-timeline.ts`, a frozen copy of the circuit-breaker timeline (`StateId`, phases, `timeline`; no words), so every frame and expected value stands. It also takes, from `test/scenes/circuit-breaker.test.ts`, the three "State block contents" tests, the two caption tests (without the text-table assertions; describe "Caption at a frame", which also gains "Caption fades in") and the draw and pill frames, as "Pill after its arrow" plus the new "Transition that fires twice" (describe "Pill pop-in frame"): they are the only tests of `blockContents`, `captionAt` and `pillAt` |
 | `test/brand/flow-motion.test.ts` | the null-point case uses a literal path through `positionedTokenAt` and `positionedTokenDrawing` instead of the publish-subscribe layout |
 | `test/brand/svg-fonts.test.ts` | describe renamed "Sans family mapping for SVG words"; "Every scene word mapped" and the topology re-export assertion go |
 | `test/brand/no-colour-literals.test.ts` | scans `src/brand/` only; describe renamed "Component values come from the tokens"; gains "Component source reads the tokens", which reads each component's source as "No ring constant in the component" does |
 | `test/brand/flow-components.test.ts` | gains "Flow shapes drawn from the tokens" on the shape data |
-| `test/brand/stage-rings.test.ts` | describe renamed "Rings read the scene tokens"; "Existing scenes keep their rings" renamed "Rings of 0.11.0 kept" |
+| `test/brand/stage-rings.test.ts` | describe renamed "Rings read the scene tokens"; "Existing scenes keep their rings" renamed "Rings of 0.11.0 kept"; gains "Rings drawn over the panel and faded in", which reads the component source and calls `fadeIn` |
 | `test/brand/token-radius.test.ts` | comment only |
 
 No kept test renders a component; that was already so. The old "Token change reaches the components" asked for a still: reading the source proves here that outlines, shadows and widths come from the tokens, and render proof is now where videos are rendered. Where a scenario had to be dropped, the requirement is removed and added under a new name, because a `MODIFIED` block cannot drop one.
