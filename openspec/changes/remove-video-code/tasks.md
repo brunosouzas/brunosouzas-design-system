@@ -13,7 +13,7 @@ Tests are vitest unit tests (`npx vitest run <file>`).
 
 ## 2. Remove the video code
 
-- [ ] 2.1 Delete the files of the design's "Deleted" table, except the two specs (the archive removes them). Verify `git diff --name-status origin/main` shows exactly them as deleted and nothing under `src/brand/`, `src/pieces/`, `src/fonts/`, `fonts/` or `tokens/` changed.
+- [ ] 2.1 Delete the files of the design's "Deleted" table, except the two specs (the archive removes them). Verify `git diff --name-status origin/main...HEAD` shows exactly them as deleted and nothing under `src/brand/`, `src/pieces/`, `src/fonts/`, `fonts/` or `tokens/` changed.
 - [ ] 2.2 Remove the three scripts and `@remotion/cli` (`npm uninstall @remotion/cli`). Verify `npm ci`, `npm ls @remotion/cli` shows empty, and `package.json` differs from base only in those four lines.
 
 ## 3. Documents
@@ -23,13 +23,13 @@ Tests are vitest unit tests (`npx vitest run <file>`).
 
 ## 4. Archive
 
-- [ ] 4.1 With sections 1 to 3 ticked, run `openspec archive remove-video-code -y`. Expected: `motion-components` 5 added, 5 modified, 4 removed; `illustration-pieces` 1 modified; `scene-catalogue` and `scene-rendering` retired; the change is under `openspec/changes/archive/`. The warning that this task and section 5 are incomplete is expected.
+- [ ] 4.1 With sections 1 to 3 ticked, run `openspec archive remove-video-code -y`. Expected: `motion-components` 5 added, 5 modified, 4 removed; `illustration-pieces` 1 modified; `scene-catalogue` and `scene-rendering` retired; the change is under `openspec/changes/archive/`. The warning that this task and section 5 are incomplete is expected. Do not push between this task and 5.6: tick this task in the archived file, run 5.1 to 5.5 locally, tick them and 5.6, then push.
 
 ## 5. Checks on the head to be merged (after the archive; tick them in the archived file)
 
 - [ ] 5.1 `npm ci && npm run typecheck && npm run tokens:check && npm run build && npm test` passes.
 - [ ] 5.2 The package is unchanged: in clean checkouts of base and head, `npm ci && npm run build && npm pack --dry-run --json`, then SHA-256 of each listed file. Expected: the same file list, and only `package.json` and `README.md` differ.
 - [ ] 5.3 Fetch both repositories. Expected: `git diff --quiet ef30ec7 origin/main -- <deleted paths> src/brand` succeeds here, and every deleted non-evidence file exists in `brunosouzas-videos` `origin/main` (`git cat-file -e`, read only). Put the output in the pull request. If either fails, stop: the difference moves first.
-- [ ] 5.4 Check that every relative link in `README.md`, `AGENTS.md`, `docs/*.md`, `docs/adr/` and the kept `docs/spikes/` READMEs names a tracked file (a one-off script; expected output: no broken link).
+- [ ] 5.4 Check that every relative link in `README.md`, `AGENTS.md`, `docs/*.md`, `docs/adr/` and the kept `docs/spikes/` READMEs names a tracked file and that every in-page anchor of `README.md` names a heading (a one-off script; expected output: no broken link or anchor).
 - [ ] 5.5 The pull request title is `chore: move the video code to brunosouzas-videos`, with no `Release-As:` or `BREAKING CHANGE` footer (the `Title` check).
 - [ ] 5.6 With every box ticked, `openspec validate --all --strict` and `openspec validate --archived` pass.

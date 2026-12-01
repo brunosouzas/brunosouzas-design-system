@@ -49,7 +49,7 @@ Both recommendations are what `design.md` and `tasks.md` assume.
 
 ## Implicit requirements
 
-- **Errors and invalid input:** the removed npm scripts fail with npm's own "Missing script"; no replacement message (out of scope). Kept error scenarios stay. The added and modified requirements take no new input: they restate behaviour the code already has.
+- **Errors and invalid input:** the removed npm scripts fail with npm's own "Missing script"; no replacement message (out of scope). Kept error scenarios stay. The added and modified requirements take no new input: they restate behaviour the code already has. A transition with no fire is out of scope for the pill and arrow frames: the timeline's author guarantees at least one.
 - **Limits:** n/a, no input or size limit changes; history size is out of scope.
 - **Repetition and idempotency:** n/a, no runtime behaviour is added.
 - **Concurrency:** the video paths may change on `main`, or the copy in `brunosouzas-videos` may change, before the merge: task 5.3 compares them again on the head being merged.
