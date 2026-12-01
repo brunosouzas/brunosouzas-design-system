@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-01
+# Archiving removes the last requirement of scene-catalogue and scene-rendering (ADR 0012).
+retire_capabilities: true

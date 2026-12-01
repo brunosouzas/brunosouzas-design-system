@@ -1,6 +1,6 @@
 # ADR 0005: Neutral videos, told by a fixed cast
 
-- Status: superseded by [ADR 0007](0007-mira-and-the-pillar-cast.md) (the cast only; every other rule here is unchanged except as amended on 2026-11-09)
+- Status: superseded by [ADR 0007](0007-mira-and-the-pillar-cast.md) (the cast only; every other rule here is unchanged except as amended on 2026-11-09); amended by [ADR 0012](0012-videos-in-their-own-repository.md) (its scene rules apply in `brunosouzas-videos`)
 - Date: 2026-10-24
 - Amends: ADR 0003 (the caption default), ADR 0004 (claims made by actions)
 - Amended: 2026-11-09, words on screen are English (card 316; see the last section)

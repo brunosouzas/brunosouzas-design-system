@@ -1,5 +1,5 @@
 // Unit tests of the components' frame logic (spec motion-components; tasks 3.1).
-// They run over the circuit-breaker timeline where a scenario needs a scene.
+// They run over the fixture state timeline where a scenario needs one.
 import { getLength, getPointAtLength } from "@remotion/paths";
 import { spring } from "remotion";
 import { describe, expect, test } from "vitest";
@@ -10,16 +10,21 @@ import {
   blockAppearance,
   blockContents,
   callAppearance,
+  captionAt,
   countdownLeft,
   focusFactors,
+  pillAt,
   stageRingRadii,
   tokenPositions,
+  type CallKind,
 } from "../../src/brand/motion";
-import { timeline, type StateId } from "../../src/scenes/circuit-breaker-states/scene";
 import { tokens } from "../../tokens/generated/tokens";
+import { timeline, type StateId, type TransitionId } from "../fixtures/state-timeline";
 
 const { motion, color } = tokens;
 const STATES: StateId[] = ["closed", "open", "half"];
+const TRANSITIONS: TransitionId[] = ["toOpen", "toHalf", "halfToOpen", "halfToClosed"];
+const kinds = (frame: number, state: StateId) => blockContents(frame, state, timeline).slots.map((slot) => slot.kind);
 const CURVE = "M1560,376 C1560,600 1440,715 1246,715"; // the 16:9 OPEN to HALF_OPEN arrow
 
 describe("Self-drawing arrow", () => {
@@ -150,6 +155,72 @@ describe("Call results and countdown", () => {
     expect(blockContents(phase.from, "open", timeline).countdown).toBe(1);
     expect(blockContents(middle, "open", timeline).countdown).toBeCloseTo(0.5, 10);
     expect(blockContents(phase.to, "open", timeline).countdown).toBe(0);
+  });
+});
+
+describe("Caption at a frame", () => {
+  test("Caption follows the active state", () => {
+    for (const phase of timeline.phases) {
+      const inside = Math.round((phase.from + phase.to) / 2);
+      for (const frame of [inside, phase.to]) {
+        const caption = captionAt(frame, timeline.phases);
+        expect(caption?.state).toBe(phase.state);
+        expect(caption?.opacity).toBe(1);
+      }
+    }
+  });
+
+  test("Caption fades in", () => {
+    const [first, second] = timeline.phases;
+    expect([first.from, second.from]).toEqual([40, 245]);
+    for (const { state, from } of [first, second]) {
+      for (const share of [0, 0.25, 0.5, 1]) {
+        const caption = captionAt(from + motion.fade * share, timeline.phases);
+        expect(caption?.state).toBe(state);
+        expect(caption?.opacity).toBeCloseTo(share, 10);
+      }
+    }
+  });
+
+  test("Caption outside phases", () => {
+    expect(timeline.phases[0].from).toBe(40);
+    expect(captionAt(0, timeline.phases)).toBeNull();
+    expect(captionAt(39, timeline.phases)).toBeNull();
+    expect(captionAt(220, timeline.phases)).toMatchObject({ state: "closed", opacity: 1 }); // between phases 1 and 2
+    expect(captionAt(380, timeline.phases)).toMatchObject({ state: "open", opacity: 1 }); // between phases 2 and 3
+    expect(captionAt(950, timeline.phases)).toMatchObject({ state: "closed", opacity: 1 }); // outro
+  });
+});
+
+describe("Pill pop-in frame", () => {
+  test("Pill after its arrow", () => {
+    expect(timeline.arrowLead).toBe(18);
+    expect(timeline.pillDelay).toBe(8);
+    expect(TRANSITIONS.map((id) => arrowDrawAt(timeline, id))).toEqual([197, 362, 497, 772]);
+    expect(TRANSITIONS.map((id) => pillAt(timeline, id))).toEqual([205, 370, 505, 780]);
+  });
+
+  test("Transition that fires twice", () => {
+    expect(timeline.fires.toHalf).toEqual([380, 630]);
+    expect(pillAt(timeline, "toHalf")).toBe(370);
+  });
+});
+
+describe("State block contents at a frame", () => {
+  test("OPEN between its two phases", () => {
+    expect(kinds(620, "open")).toEqual<(CallKind | "empty")[]>(["blocked", "blocked", "empty", "empty"]);
+    expect(blockContents(620, "open", timeline).countdown).toBe(0);
+  });
+
+  test("Results persist, then reset", () => {
+    expect(kinds(400, "closed")).toEqual(["ok", "ok", "fail", "ok", "fail", "fail", "fail", "fail"]);
+    expect(kinds(840, "closed")).toEqual(["ok", "empty", "empty", "empty", "empty", "empty", "empty", "empty"]);
+  });
+
+  test("Before the state's first phase", () => {
+    expect(kinds(100, "open")).toEqual(["empty", "empty", "empty", "empty"]);
+    expect(blockContents(100, "open", timeline).countdown).toBe(0);
+    expect(kinds(100, "half")).toEqual(["empty", "empty", "empty"]);
   });
 });
 

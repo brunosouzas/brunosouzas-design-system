@@ -5,23 +5,20 @@ context: |
   signwright is the public visual identity of the technical
   blog brunosouzas.com (Apache-2.0). One source of design tokens (semantic
   colours, typography, outline, hard offset shadow, radius, motion timings)
-  is exported to CSS variables, TypeScript and JSON. React components built
-  on those tokens make animated explainers with Remotion, and a catalogue of
-  scenes renders each one per format (16:9 article, 4:5 LinkedIn) and, for a
-  localised scene, per language (Portuguese, English) from one text table; a
-  neutral scene is one video per format for both pages, its few English words
-  in one `en` table (ADR 0004 and ADR 0005, amended).
+  is exported to CSS variables, TypeScript and JSON. Illustration pieces and
+  Remotion motion components are built on those tokens. The video scenes live
+  in the private repository brunosouzas/brunosouzas-videos (ADR 0012): no
+  scene, Remotion root or video file belongs here, and a change to
+  `src/brand/` is copied there until the package publishes it.
 
-  Every on-screen string of a scene or piece comes from an approved source: a
-  published article of the blog, or a post or page the owner approved for
-  publication (ADR 0004); catalogue scenes come from published articles; scenes
-  and pieces never add claims. Renders are reproducible from code:
-  no hand-edited video. The site itself lives in another repository and only
-  consumes the exported tokens.
+  Every on-screen string of a piece comes from an approved source: a published
+  article of the blog, or a post or page the owner approved for publication
+  (ADR 0004); pieces never add claims. The site itself lives in another
+  repository and only consumes the package.
 
   Stack: TypeScript on Node.js 22 LTS or later, React, Remotion 4, vitest for
-  unit tests of the token build and the scene timelines. Visual checks are
-  still frames rendered with `remotion still` and reviewed by the owner.
+  unit tests of the token build, the pieces and the motion components' frame
+  logic. Visual changes are approved by the owner from renders.
 
   Artifacts are written in English. Size every artifact to the request. A small change gets a short proposal,
   a design.md of a few lines and few tasks. Plan only what the request asks for.

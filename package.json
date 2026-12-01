@@ -60,19 +60,15 @@
   "scripts": {
     "tokens": "tsx scripts/tokens.ts",
     "tokens:check": "tsx scripts/tokens.ts --check",
-    "stills": "tsx scripts/stills.ts",
-    "render": "tsx scripts/render.ts",
     "cover": "tsx scripts/cover.ts",
     "pieces:sheet": "tsx scripts/pieces-sheet.ts",
     "png": "tsx scripts/png.ts",
-    "studio": "remotion studio src/index.ts",
     "test": "vitest run",
     "typecheck": "tsc -p .",
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "prepack": "npm run build"
   },
   "devDependencies": {
-    "@remotion/cli": "4.0.538",
     "@remotion/google-fonts": "4.0.538",
     "@remotion/paths": "4.0.538",
     "@types/node": "22.20.5",
