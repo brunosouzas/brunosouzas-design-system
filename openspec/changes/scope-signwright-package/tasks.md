@@ -9,7 +9,7 @@
 
 ## 2. Package
 
-- [ ] 2.1 Rename in `package.json` and `package-lock.json` (`npm install --package-lock-only`; no version or dependency change; `repository`, `homepage`, `bin` and `publishConfig` stay). In `package/package.test.ts`: "Manifest identity" (unit), also asserting `publishConfig.access`. Verify: `npm ci && npm run build && npm test`.
+- [ ] 2.1 Rename in `package.json` and `package-lock.json` (`npm install --package-lock-only`; no version or dependency change; `repository`, `homepage`, `bin` and `publishConfig` stay). In `package/package.test.ts`: "Manifest identity" (unit), also asserting `publishConfig.access`. Verify: `npm ci && npm run build && npm test`, and `git diff 523d162 -- package-lock.json` changes only the two `name` lines.
 - [ ] 2.2 `PACKAGE_NAME` and comments in `src/fonts/embed.ts`; comments in `src/pieces/index.ts`. Verify: 2.3.
 - [ ] 2.3 Move `package/package.test.ts` (integration) to the new name and install path, proving: "Subpaths of the installed package"; "Old name does not resolve" (both former names); "Fonts of the installed package" (test "Subpath in the installed package"); "No package of that name above the module" (the copy is named `signwright`); illustration-pieces "Subpath in the installed package" (same test); unchanged "The command runs" ("The cover command runs as a bin"), "No old command" and "Not in the package". Verify: `npm run build && npm test`.
 - [ ] 2.4 Keep the rest of the modified requirements proven, unchanged tests: "Proof cover carries its faces", "Diagram carries its code face", "Text-free output gets no font style", "Character the faces lack", "Embedding is deterministic" (`scripts/cover.test.ts`, integration); "Root entry stays pure" (`brand/no-colour-literals.test.ts`, unit); "Nothing loads at import" (`pieces/fonts.test.ts`, unit). Verify: `npm test`.
@@ -22,7 +22,7 @@
 
 - [ ] 4.1 Write `docs/adr/0011-scoped-package-name.md` (status, context, options, decision, consequences; supersedes only the package name of ADR 0010), set the status of 0010 and add the index row. Verify: review against `proposal.md`.
 - [ ] 4.2 `docs/release.md`: new name in the intro, trusted publisher and check commands; replace the first-publication section, its token and its way back with the steps, token and way back of `design.md` (anchors still resolve; no repository or App rename step remains). Verify: it agrees with `design.md`.
-- [ ] 4.3 New name in `README.md` (npm link, install, subpath table, imports, `npx --package`), `AGENTS.md` (Delivery, verify command, release rule) and the npm node of `docs/architecture.md`; add the roadmap row, leaving delivered rows as they are. Verify: 5.1.
+- [ ] 4.3 New name in `README.md` (npm link, install, subpath table, imports, `npx --package`), `AGENTS.md` (Delivery, verify command, release rule) and the npm node of `docs/architecture.md`; add the roadmap row, mark row 13i (`rename-to-signwright`, released as 0.18.0) delivered, and leave the text of delivered rows as it is. Verify: 5.1.
 
 ## 5. Checks before the merge
 

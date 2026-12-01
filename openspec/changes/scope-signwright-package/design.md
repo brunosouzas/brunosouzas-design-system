@@ -17,7 +17,7 @@ Names and the clean break were decided by the owner (`proposal.md`); ADR 0011 re
 
 "Owner" steps are never the agent's. Do not skip ahead.
 
-1. **Before.** No release pull request open; `npm view @brunosouzas/signwright` answers `E404`; the token of 0.18.0 is revoked, the environment `npm` holds no `NPM_TOKEN`, and `signwright` disallows tokens. Merge no other releasable change until step 6 is verified.
+1. **Before.** No release pull request open; `npm view @brunosouzas/signwright` answers `E404`; the token of 0.18.0 is revoked, the environment `npm` holds no `NPM_TOKEN`, and `signwright` disallows tokens; `@brunosouzas/stackledger` and `@brunosouzas/design-system` disallow tokens too (or the owner accepts that the token of step 5 can publish them while it lives). Merge no other releasable change until step 6 is verified.
 2. **Branch.** Build the change; the owner pushes the commits that touch `.github/workflows/`; archive; checks green.
 3. **Merge** with the title `feat!: publish the package as @brunosouzas/signwright`. `release.yml` must stop in `detect` (version unchanged) and the `Release PR` run must succeed. Nothing is published.
 4. **Check the release pull request** `chore(main): release 0.19.0` (row 2). Do not merge it yet.
@@ -38,10 +38,11 @@ Between steps 3 and 6 the README names a package that is not on npm yet.
 | Failure | Way back |
 |---|---|
 | Change dropped before step 3 | Close the pull request; nothing outside the repository changed |
-| `publish` fails, nothing on npm, cause outside the code (token, scope rights, secret, approval) | Fix it, "Re-run failed jobs". The script reuses its tag |
+| `publish` fails, nothing on npm, cause outside the code (token, scope rights, secret, approval; an `E403` or `E402` naming the account's or organisation's permissions) | Fix it, "Re-run failed jobs". The script reuses its tag |
+| The `check` job fails (tests, audit, network) | Cause outside the code: "Re-run failed jobs". Cause in the repository: fix with a non-releasing title, keep version 0.19.0, and the owner pushes the tag `v0.19.0` on the fix commit (`check` runs before the tag exists) |
 | Same, but the run's artifact expired (7 days) or the cause is in the repository | Merge the fix, if any, with a non-releasing title (`ci:`, `chore:`), keeping version 0.19.0. Owner deletes the tag `v0.19.0` and pushes it on the commit to release |
-| npm refuses the name | Owner revokes the token and deletes `NPM_TOKEN` at once; then a new change picks another name, or the next row. Deprecate nothing. With the tag `v0.19.0` made, the next version is 0.19.1 |
-| Change dropped after step 3, nothing on the scoped name | A `revert:` pull request (the owner pushes its workflow commit); revoke the token and delete `NPM_TOKEN`. Check the proposed version (0.19.1 if the tag `v0.19.0` exists); force it with `Release-As:` if wrong. `signwright` disallows tokens, so the owner adds a trusted publisher on it right before approving that release |
+| npm refuses the package name itself (the error names the package, not the permissions) | Owner revokes the token and deletes `NPM_TOKEN` at once; then a new change picks another name, or the next row. Deprecate nothing. With the tag `v0.19.0` made, the next version is 0.19.1 |
+| Change dropped after step 3, nothing on the scoped name | A `revert:` pull request (the owner pushes its workflow commit); revoke the token and delete `NPM_TOKEN`. Check the proposed version: 0.19.1 if the tag `v0.19.0` exists; with no tag, 0.19.0 is accepted. Force another with `Release-As:` if wrong. `signwright` disallows tokens, so the owner adds a trusted publisher on it right before approving that release |
 | 0.19.0 on npm but wrong or without provenance | npm never takes a version twice: finish step 7, deprecate 0.19.0, fix and release 0.19.1 as in step 9; step 8 waits for a good version |
 | npm published, the GitHub release failed | "Re-run failed jobs" |
 | Step 7 not finished | The token still publishes: finish step 7 before any other release |
