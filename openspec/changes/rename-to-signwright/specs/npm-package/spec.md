@@ -1,0 +1,71 @@
+## Purpose
+Defines the names a consumer installs, imports and runs the published package by, and the names the release publishes it under.
+
+## ADDED Requirements
+
+### Requirement: Package identity
+The package SHALL be named `signwright`, unscoped, with `repository.url` `git+https://github.com/brunosouzas/signwright.git` and `homepage` `https://github.com/brunosouzas/signwright#readme`. It SHALL export the subpaths `.`, `./react`, `./fonts`, `./tokens`, `./tokens.css`, `./tokens.json` and `./package.json`, as before the rename.
+
+#### Scenario: Manifest identity
+- **WHEN** `package.json` and `package-lock.json` are read
+- **THEN** the name is `signwright` in both (the lock's root and its `packages[""]` entry), `repository.url` and `homepage` are the values above, and the keys of `exports` are exactly those seven
+
+#### Scenario: Subpaths of the installed package
+- **WHEN** the packed build is installed into an empty project and each of the seven subpaths of `signwright` is resolved
+- **THEN** every one resolves to a file inside `node_modules/signwright/`
+
+#### Scenario: Old name does not resolve
+- **WHEN** that project, holding only `signwright` and its dependency, imports `@brunosouzas/design-system`
+- **THEN** the import fails with `ERR_MODULE_NOT_FOUND`
+
+### Requirement: Installed cover command
+The package's `bin` SHALL hold exactly one command, `signwright-cover`, which runs the cover command of "Cover command" (`cover-cli`). It SHALL hold no `brunosouzas-cover` alias.
+
+#### Scenario: The command runs
+- **WHEN** `node_modules/.bin/signwright-cover` of the installed package builds the `spec-driven-development` fixture
+- **THEN** it prints `wrote <file.svg>`, exits 0 and the file equals the committed golden byte for byte
+
+#### Scenario: No old command
+- **WHEN** the installed package's `bin` and the project's `node_modules/.bin/` are read
+- **THEN** `bin` has only the key `signwright-cover` and `node_modules/.bin/brunosouzas-cover` does not exist
+
+### Requirement: Fonts found by the package name
+`embedFonts` SHALL read the font files from the `fonts/` beside the nearest `package.json` above its module whose `name` is `signwright`. When there is none, a call that needs a face SHALL reject with an error that starts `cannot find the fonts/ folder of signwright above`.
+
+#### Scenario: Fonts of the installed package
+- **WHEN** `embedFonts` of `signwright/fonts`, in the installed package, gets a tree with one Source Sans 3 text
+- **THEN** it resolves to a tree whose `style` holds one `@font-face`
+
+#### Scenario: No package of that name above the module
+- **WHEN** a copy of the installed package whose manifest name is `@brunosouzas/design-system` gets the same call
+- **THEN** the call rejects with an error that starts `cannot find the fonts/ folder of signwright above`
+
+### Requirement: Release publishes signwright
+The release SHALL pack the tarball `signwright-<version>.tgz` and hand it to `scripts/release-publish.sh`, which SHALL ask npm about `signwright@<version>`, the name in `package.json`, before it publishes. An answer other than found or `E404` stops the release.
+
+#### Scenario: Tarball handed to the publish script
+- **WHEN** the publish step of `release.yml` runs with tag `v0.1.0`
+- **THEN** the script gets `release/signwright-0.1.0.tgz` and the integrity file
+
+#### Scenario: npm asked under the manifest name
+- **WHEN** the publish script runs for `v0.1.0` and npm answers `E404`
+- **THEN** it called `npm view signwright@0.1.0 dist --json`, `signwright` being the name in `package.json`, before `npm publish`
+
+#### Scenario: npm cannot answer
+- **WHEN** npm answers `E401`
+- **THEN** the script exits 1, its message names `signwright@0.1.0`, and nothing is published
+
+### Requirement: Renamed release app's tag push
+`release.yml` SHALL name `brunosouzas-signwright-release[bot]` as the release app, so a tag that actor pushes releases nothing, because the run that created it is already releasing. A tag pushed by any other actor, the app's former bot name included, goes to the tag check.
+
+#### Scenario: Tag pushed by the app
+- **WHEN** release detection gets a tag push by `brunosouzas-signwright-release[bot]`
+- **THEN** it answers `release=false`
+
+#### Scenario: Tag pushed under the former bot name
+- **WHEN** release detection gets a tag push by `brunosouzas-design-system-release[bot]`
+- **THEN** it answers `release=true`
+
+#### Scenario: Workflow names the app
+- **WHEN** `release.yml` is read
+- **THEN** its detect step sets `RELEASE_APP_BOT: brunosouzas-signwright-release[bot]` and passes `github.actor` to detection
