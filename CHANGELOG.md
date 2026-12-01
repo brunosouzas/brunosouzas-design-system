@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.19.0](https://github.com/brunosouzas/signwright/compare/v0.18.0...v0.19.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* publish the package as @brunosouzas/signwright ([#65](https://github.com/brunosouzas/signwright/issues/65))
+
+### Features
+
+* publish the package as @brunosouzas/signwright ([#65](https://github.com/brunosouzas/signwright/issues/65)) ([2866532](https://github.com/brunosouzas/signwright/commit/2866532d441530a9c50d3f68ea947691ce336362))
+
 ## [0.18.0](https://github.com/brunosouzas/signwright/compare/v0.17.0...v0.18.0) (2026-12-01)
 
 
