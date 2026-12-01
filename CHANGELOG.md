@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.18.0](https://github.com/brunosouzas/signwright/compare/v0.17.0...v0.18.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* rename the package to signwright ([#63](https://github.com/brunosouzas/signwright/issues/63))
+
+### Features
+
+* rename the package to signwright ([#63](https://github.com/brunosouzas/signwright/issues/63)) ([81cfa0c](https://github.com/brunosouzas/signwright/commit/81cfa0cc0a0f6036f755c8263c5b2d13783b708a))
+
 ## [0.17.0](https://github.com/brunosouzas/brunosouzas-design-system/compare/v0.16.0...v0.17.0) (2026-11-30)
 
 
