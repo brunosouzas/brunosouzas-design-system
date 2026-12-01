@@ -1,6 +1,6 @@
 name: Release
 
-# Publishes one version of @brunosouzas/design-system to npm, with provenance, and creates its GitHub
+# Publishes one version of signwright to npm, with provenance, and creates its GitHub
 # release and its tag. How to release, the first-version bootstrap and the checks: docs/release.md.
 #
 # Two ways in (card 171):
@@ -18,7 +18,7 @@ name: Release
 # - publish: in the environment npm, which needs the owner's approval. It installs and builds
 #   nothing; it runs scripts/release-publish.sh from the tagged commit on the downloaded files.
 #   A re-run finishes a partial release without publishing twice. It acts on GitHub as the release
-#   app brunosouzas-design-system-release (card 251): a one-hour token for this repository only, so
+#   app brunosouzas-signwright-release (card 251): a one-hour token for this repository only, so
 #   the v* tag ruleset can let only that app create a tag.
 #
 # Actions are pinned by commit SHA, with the tag in a comment. No npm cache anywhere.
@@ -53,7 +53,7 @@ jobs:
           FORCED: ${{ github.event.forced }}
           ACTOR: ${{ github.actor }}
           # The release app's own tag push (card 251) stops here: its run is already releasing.
-          RELEASE_APP_BOT: brunosouzas-design-system-release[bot]
+          RELEASE_APP_BOT: brunosouzas-signwright-release[bot]
         run: node scripts/release-detect.mjs "$REF_TYPE" "$REF_NAME" "$BEFORE" "$GITHUB_SHA" "$FORCED" "$ACTOR" >> "$GITHUB_OUTPUT"
 
   check:
@@ -156,8 +156,8 @@ jobs:
           # From main the script creates the tag on this commit before npm; a pushed tag already exists.
           RELEASE_COMMIT: ${{ github.ref_type == 'branch' && github.sha || '' }}
         # No comment may sit on a continued line: bash ends the command there (test/package/release.test.ts).
-        # brunosouzas-design-system-<version>.tgz is the npm pack name of @brunosouzas/design-system.
+        # signwright-<version>.tgz is the npm pack name of signwright.
         run: |
           version="${RELEASE_TAG#v}"
-          scripts/release-publish.sh "$RUNNER_TEMP/release/brunosouzas-design-system-$version.tgz" \
+          scripts/release-publish.sh "$RUNNER_TEMP/release/signwright-$version.tgz" \
             "$RUNNER_TEMP/release/integrity"
