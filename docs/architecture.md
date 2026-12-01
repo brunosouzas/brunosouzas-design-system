@@ -8,7 +8,7 @@ One token source and a library of pure drawing functions, published as an npm pa
 flowchart LR
   repo["this repository"]
   actions["GitHub Actions<br/>CI and release"]
-  npm["npm<br/>signwright"]
+  npm["npm<br/>@brunosouzas/signwright"]
   site["brunosouzas.com"]
   ledger["stackledger"]
   articles["published articles<br/>(source of on-screen words)"]

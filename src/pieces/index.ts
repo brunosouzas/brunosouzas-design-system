@@ -1,7 +1,7 @@
-// Public entry point of the package (`signwright`): the
+// Public entry point of the package (`@brunosouzas/signwright`): the
 // illustration pieces, the node contract, the SVG renderer, pose and the cover
 // spec helpers. No React here: the React renderer is the separate entry
-// `signwright/react`, so a consumer without React can import
+// `@brunosouzas/signwright/react`, so a consumer without React can import
 // this one.
 export { SVG_TAGS, drawn, el, g, shadowed, type AttrValue, type Attrs, type Drawn, type SvgNode, type SvgTag } from "./node.ts";
 export { toSvg } from "./render.ts";

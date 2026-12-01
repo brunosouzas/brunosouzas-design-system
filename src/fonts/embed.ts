@@ -1,6 +1,6 @@
 // Source faces embedded in an SVG tree (spec illustration-pieces, "Fonts
 // embedded in an SVG tree"; design.md Decision 1, ADR 0008), exported from the
-// subpath `signwright/fonts`.
+// subpath `@brunosouzas/signwright/fonts`.
 //
 // Why: the site shows covers and diagrams through `<img>`, which never loads a
 // page's web fonts, and Source is not installed on most readers' machines. So
@@ -25,7 +25,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { SvgNode } from "../pieces/node.ts";
 
-const PACKAGE_NAME = "signwright";
+const PACKAGE_NAME = "@brunosouzas/signwright";
 
 // The shipped faces: the six unmodified Adobe files in fonts/. `upTo` is the
 // upper bound of the range its @font-face declares (`range`). A weight up to it
@@ -95,7 +95,7 @@ const drawnText = (node: SvgNode, inherited: Inherited, out: Map<Face, Set<strin
 // ---------- loading (lazy, once per process, failures not cached) ----------
 
 let fontsFolder: string | undefined;
-/** `fonts/` of this package: the nearest package.json above this module named signwright (works from src/ and dist/). */
+/** `fonts/` of this package: the nearest package.json above this module named PACKAGE_NAME (works from src/ and dist/). */
 const fontsDir = (): string => {
   if (fontsFolder !== undefined) return fontsFolder;
   const start = dirname(fileURLToPath(import.meta.url));

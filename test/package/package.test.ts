@@ -9,6 +9,9 @@ import { join, sep } from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
+const NAME = "@brunosouzas/signwright";
+// Where an install puts the package, from the consumer's folder.
+const INSTALLED = `node_modules/${NAME}`;
 const FIXTURE = join(ROOT, "test/fixtures/covers/spec-driven-development.json");
 // The six Adobe files the pieces draw (spec illustration-pieces, "Fonts shipped with the package").
 const FONT_FILES = ["SourceCodePro-Bold.ttf", "SourceCodePro-Regular.ttf", "SourceSans3-Black.ttf", "SourceSans3-Bold.ttf", "SourceSans3-Regular.ttf", "SourceSerif4-Bold.ttf"];
@@ -36,7 +39,7 @@ beforeAll(() => {
   mkdirSync(join(withReact, "node_modules"), { recursive: true });
   writeFileSync(join(withReact, "package.json"), JSON.stringify({ name: "with-react", private: true, type: "module" }));
   // A copy, not a link: Node resolves a linked package from its real folder, which has no React.
-  cpSync(join(consumer, "node_modules/signwright"), join(withReact, "node_modules/signwright"), { recursive: true });
+  cpSync(join(consumer, INSTALLED), join(withReact, INSTALLED), { recursive: true });
   for (const name of ["react", "react-dom", "@types"]) symlinkSync(join(ROOT, "node_modules", name), join(withReact, "node_modules", name));
 }, 120_000);
 
@@ -45,12 +48,13 @@ afterAll(() => {
 });
 
 describe("Package contents", () => {
-  // Change rename-to-signwright (SW-273): npm-package "Manifest identity".
+  // Change scope-signwright-package (SW-273): npm-package "Manifest identity".
   test("Manifest identity", () => {
     const read = (file: string) => JSON.parse(readFileSync(join(ROOT, file), "utf8"));
     const manifest = read("package.json");
     const lock = read("package-lock.json");
-    expect([manifest.name, lock.name, lock.packages[""].name]).toEqual(["signwright", "signwright", "signwright"]);
+    expect([manifest.name, lock.name, lock.packages[""].name]).toEqual([NAME, NAME, NAME]);
+    expect(manifest.publishConfig.access).toBe("public");
     expect(manifest.repository.url).toBe("git+https://github.com/brunosouzas/signwright.git");
     expect(manifest.homepage).toBe("https://github.com/brunosouzas/signwright#readme");
     expect(Object.keys(manifest.exports).sort()).toEqual([".", "./fonts", "./package.json", "./react", "./tokens", "./tokens.css", "./tokens.json"]);
@@ -76,10 +80,10 @@ describe("Package contents", () => {
   // Change presence-formats (AB#325), task 4.2: cover-cli "Not in the package".
   test("Not in the package", () => {
     expect(files.filter((file) => /(^|\/)png(\.d)?\.(ts|js)$/.test(file))).toEqual([]);
-    const installed = JSON.parse(readFileSync(join(work, "consumer/node_modules/signwright/package.json"), "utf8"));
+    const installed = JSON.parse(readFileSync(join(work, "consumer", INSTALLED, "package.json"), "utf8"));
     expect(Object.keys(installed.bin)).toEqual(["signwright-cover"]);
     expect(Object.keys(installed.dependencies)).toEqual(["harfbuzzjs"]);
-    expect(existsSync(join(work, "consumer/node_modules/signwright/dist/scripts/png.js"))).toBe(false);
+    expect(existsSync(join(work, "consumer", INSTALLED, "dist/scripts/png.js"))).toBe(false);
   });
 
   test("One pinned dependency", () => {
@@ -100,13 +104,13 @@ describe("Installed package", () => {
   const node = (code: string) => run("node", ["--input-type=module", "-e", code], consumer());
 
   test("Subpaths of the installed package", () => {
-    const names = ["signwright", ...["react", "fonts", "tokens", "tokens.css", "tokens.json", "package.json"].map((subpath) => `signwright/${subpath}`)];
+    const names = [NAME, ...["react", "fonts", "tokens", "tokens.css", "tokens.json", "package.json"].map((subpath) => `${NAME}/${subpath}`)];
     const out = node(`
       import { fileURLToPath } from "node:url";
       console.log(JSON.stringify(${JSON.stringify(names)}.map((name) => fileURLToPath(import.meta.resolve(name)))));
     `);
     const resolved = JSON.parse(out) as string[];
-    const installed = realpathSync(join(consumer(), "node_modules/signwright")) + sep;
+    const installed = realpathSync(join(consumer(), INSTALLED)) + sep;
     expect(resolved).toHaveLength(7);
     for (const [i, path] of resolved.entries()) {
       expect(realpathSync(path).startsWith(installed), `${names[i]} resolves to ${path}`).toBe(true);
@@ -114,33 +118,35 @@ describe("Installed package", () => {
   });
 
   test("Old name does not resolve", () => {
+    // Both former names: the unscoped one (0.18.0) and the one before the rename.
     const out = node(`
-      const code = await import("@brunosouzas/design-system").then(() => "resolved", (error) => error.code);
-      console.log(code);
+      const codes = [];
+      for (const name of ["signwright", "@brunosouzas/design-system"]) codes.push(await import(name).then(() => "resolved", (error) => error.code));
+      console.log(JSON.stringify(codes));
     `);
-    expect(out.trim()).toBe("ERR_MODULE_NOT_FOUND");
+    expect(JSON.parse(out)).toEqual(["ERR_MODULE_NOT_FOUND", "ERR_MODULE_NOT_FOUND"]);
   });
 
   test("No old command", () => {
-    const installed = JSON.parse(readFileSync(join(consumer(), "node_modules/signwright/package.json"), "utf8"));
+    const installed = JSON.parse(readFileSync(join(consumer(), INSTALLED, "package.json"), "utf8"));
     expect(Object.keys(installed.bin)).toEqual(["signwright-cover"]);
     expect(existsSync(join(consumer(), "node_modules/.bin/brunosouzas-cover"))).toBe(false);
   });
 
   test("No package of that name above the module", () => {
     // Beside the installed package, so harfbuzzjs still resolves; only its manifest name differs.
-    const copy = join(consumer(), "node_modules/signwright-copy");
-    cpSync(join(consumer(), "node_modules/signwright"), copy, { recursive: true });
+    const copy = join(consumer(), `${INSTALLED}-copy`);
+    cpSync(join(consumer(), INSTALLED), copy, { recursive: true });
     try {
       const manifest = JSON.parse(readFileSync(join(copy, "package.json"), "utf8"));
-      writeFileSync(join(copy, "package.json"), JSON.stringify({ ...manifest, name: "@brunosouzas/design-system" }));
+      writeFileSync(join(copy, "package.json"), JSON.stringify({ ...manifest, name: "signwright" }));
       const out = node(`
-        import { coverTree } from "./node_modules/signwright-copy/dist/src/pieces/index.js";
-        import { embedFonts } from "./node_modules/signwright-copy/dist/src/fonts/embed.js";
+        import { coverTree } from "./${INSTALLED}-copy/dist/src/pieces/index.js";
+        import { embedFonts } from "./${INSTALLED}-copy/dist/src/fonts/embed.js";
         const spec = { id: "t", title: "Title", description: "Description", background: "trackIntegration", rings: { cx: 400, cy: 215 }, pieces: [{ piece: "pill", x: 100, y: 100, text: "request" }] };
         console.log(await embedFonts(coverTree(spec)).then(() => "resolved", (error) => error.message));
       `);
-      expect(out.trim()).toMatch(/^cannot find the fonts\/ folder of signwright above /);
+      expect(out.trim()).toMatch(/^cannot find the fonts\/ folder of @brunosouzas\/signwright above /);
     } finally {
       rmSync(copy, { recursive: true, force: true });
     }
@@ -148,10 +154,10 @@ describe("Installed package", () => {
 
   test("Pieces and tokens import without React", () => {
     const out = node(`
-      import { pill, toSvg, tokens, PIECE_NAMES } from "signwright";
-      import { tokens as fromTokens } from "signwright/tokens";
+      import { pill, toSvg, tokens, PIECE_NAMES } from "${NAME}";
+      import { tokens as fromTokens } from "${NAME}/tokens";
       const svg = toSvg(pill({ x: 10, y: 10, text: "hi" }).body[0]);
-      const all = await import("signwright");
+      const all = await import("${NAME}");
       const helpers = ["inkOf", "sticker", "words", "limits", "roomFor", "atLeast"].filter((name) => name in all);
       console.log(JSON.stringify({ svg, ink: tokens.color.ink, same: fromTokens === tokens || fromTokens.color.ink === tokens.color.ink, pieces: PIECE_NAMES.length, helpers }));
     `);
@@ -169,7 +175,7 @@ describe("Installed package", () => {
     const out = node(`
       import { createRequire } from "node:module";
       const require = createRequire(import.meta.url);
-      console.log(require.resolve("signwright/tokens.css") + "\\n" + require.resolve("signwright/tokens.json"));
+      console.log(require.resolve("${NAME}/tokens.css") + "\\n" + require.resolve("${NAME}/tokens.json"));
     `);
     const [css, json] = out.trim().split("\n");
     expect(readFileSync(css, "utf8")).toContain("--ds-color-ink: #121212;");
@@ -177,15 +183,15 @@ describe("Installed package", () => {
   });
 
   test("Files in the installed package", () => {
-    const installed = join(consumer(), "node_modules/signwright/fonts");
+    const installed = join(consumer(), INSTALLED, "fonts");
     expect(readdirSync(installed).sort()).toEqual([...FONT_FILES, "OFL.txt"].sort());
     for (const name of [...FONT_FILES, "OFL.txt"]) expect(readFileSync(join(installed, name)).equals(readFileSync(join(ROOT, "fonts", name))), name).toBe(true);
   });
 
   test("Subpath in the installed package", () => {
     const out = node(`
-      import { embedFonts } from "signwright/fonts";
-      import * as root from "signwright";
+      import { embedFonts } from "${NAME}/fonts";
+      import * as root from "${NAME}";
       const spec = { id: "t", title: "Title", description: "Description", background: "trackIntegration", rings: { cx: 400, cy: 215 }, pieces: [{ piece: "pill", x: 100, y: 100, text: "request" }] };
       const tree = await embedFonts(root.coverTree(spec));
       const style = tree.children.find((child) => typeof child !== "string" && child.tag === "style");
@@ -199,8 +205,8 @@ describe("Installed package", () => {
 
   test("The React entry renders the same drawing as the SVG renderer", () => {
     const out = run("node", ["--input-type=module", "-e", `
-      import { pill, g, toSvg } from "signwright";
-      import { toReact } from "signwright/react";
+      import { pill, g, toSvg } from "${NAME}";
+      import { toReact } from "${NAME}/react";
       import { renderToStaticMarkup } from "react-dom/server";
       const tree = g({ "stroke-width": 4 }, ...pill({ x: 10, y: 10, text: "hi" }).body);
       console.log(JSON.stringify({ react: renderToStaticMarkup(toReact(tree)), svg: toSvg(tree) }));
@@ -213,9 +219,9 @@ describe("Installed package", () => {
   test("The type declarations compile in a TypeScript consumer", () => {
     const consumerDir = join(work, "with-react");
     writeFileSync(join(consumerDir, "use.ts"), [
-      'import { pill, toSvg, tokens, type CoverSpec } from "signwright";',
-      'import { toReact } from "signwright/react";',
-      'import { tokens as t } from "signwright/tokens";',
+      `import { pill, toSvg, tokens, type CoverSpec } from "${NAME}";`,
+      `import { toReact } from "${NAME}/react";`,
+      `import { tokens as t } from "${NAME}/tokens";`,
       'const ink: "#121212" = tokens.color.ink;',
       'const spec: Pick<CoverSpec, "background"> = { background: "trackIntegration" };',
       'export const out = [toSvg(pill({ x: 1, y: 1, text: "a" }).body[0]), toReact, t.cover.width, ink, spec];',

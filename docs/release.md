@@ -1,6 +1,6 @@
 # Releasing signwright
 
-A version reaches npm when a commit on `main` changes the `version` in `package.json` (release-please's release pull request is merged) and the owner approves the publishing job; the workflow then creates the tag `v<major>.<minor>.<patch>` and the GitHub release. The owner can also push the tag by hand, as before (to retry, or to release a version whose run he rejected). The workflow is [`.github/workflows/release.yml`](../.github/workflows/release.yml). This page says how to release, how signwright's first publication is set up, and how to check what was published. Until [ADR 0010](adr/0010-signwright-name.md) the package had another name; its versions continue here, from 0.18.0.
+A version reaches npm when a commit on `main` changes the `version` in `package.json` (release-please's release pull request is merged) and the owner approves the publishing job; the workflow then creates the tag `v<major>.<minor>.<patch>` and the GitHub release. The owner can also push the tag by hand, as before (to retry, or to release a version whose run he rejected). The workflow is [`.github/workflows/release.yml`](../.github/workflows/release.yml). This page says how to release, how the first publication of `@brunosouzas/signwright` is set up, and how to check what was published. Until [ADR 0011](adr/0011-scoped-package-name.md) the package was published under other names; its versions continue here, from 0.19.0.
 
 ## What the workflow does
 
@@ -46,7 +46,7 @@ Three controls, so neither a merge nor a pushed tag alone publishes:
 
 - **The tag check.** Only a commit on `main`, so only merged and reviewed code, is released, and only when its version is the tag's.
 - **The environment `npm`.** Its required reviewer is the owner, so every publishing run waits for his approval.
-- **The trusted publisher on npm** (from the second release of `signwright`, see [Signwright's first publication](#signwrights-first-publication)). npm accepts a publication only from the workflow `release.yml` of `brunosouzas/signwright`, running in the environment `npm`.
+- **The trusted publisher on npm** (from the second release of `@brunosouzas/signwright`, see [Signwright's first publication](#signwrights-first-publication)). npm accepts a publication only from the workflow `release.yml` of `brunosouzas/signwright`, running in the environment `npm`.
 
 A tag ruleset stops a `v*` tag from being created, moved or deleted by anyone but its two bypasses, the release app and the owner.
 
@@ -62,22 +62,28 @@ Since card 251 the `publish` job writes to GitHub (the tag and the GitHub releas
 
 ## Signwright's first publication
 
-npm lets a package trust a GitHub workflow only once the package exists. So the first version of `signwright`, 0.18.0, is published with a short-lived token through the normal release path, and the token is removed right after. The owner does every step marked "Owner"; the agent does none of them. Do not skip ahead.
+npm lets a package trust a GitHub workflow only once the package exists. So the first version of `@brunosouzas/signwright`, 0.19.0, is published with a short-lived token through the normal release path, which publishes the tested bytes with provenance, and the token is removed right after. The owner does every step marked "Owner"; the agent does none of them. Do not skip ahead.
 
 ### Order
 
-1. **Before.** No release pull request is open, and `npm view` answers `E404` for `signwright`, `sign-wright`, `sign_wright`, `sign.wright` and `signwrite`. Merge no other releasable change until step 7 is done.
-2. **Branch.** The rename is built and archived with checks green. The owner pushes the commits that touch `.github/workflows/`. The pull request waits, approved, not merged.
-3. **Owner, then merge at once:** (a) rename the repository to `signwright`; (b) rename the release App to `brunosouzas-signwright-release` and its 1Password item to `GitHub App - brunosouzas-signwright-release`. Then check:
-   - the settings pages, `gh api repos/brunosouzas/signwright/environments` and `/rulesets` still list the environments, variables, secrets, rulesets and collaborators; the agent's `gh api repos/brunosouzas/signwright --jq .permissions.push` is `true`; `git ls-remote` on the old URL answers;
-   - the App keeps its App ID, Client ID, key, installation and ruleset bypass, and `gh api 'users/brunosouzas-signwright-release%5Bbot%5D'` answers.
-4. **Merge** with the title `feat!: rename the package to signwright`. `release.yml` must stop in `detect` (the version is unchanged), and the `Release PR` run must succeed. Nothing is published.
-5. **Check the release pull request** `chore(main): release 0.18.0`: its changelog holds only commits after `v0.17.0`, and it changes `package.json`, `package-lock.json`, the manifest and `CHANGELOG.md`, keeping the name `signwright`. Otherwise do not merge it: investigate, or force the version with `Release-As: 0.18.0`. Do not merge it yet.
-6. **Owner, immediately before step 7:** create the npm token ([The first publication's token](#the-first-publications-token)) and add it as the secret `NPM_TOKEN` of the environment `npm`.
-7. **Owner:** merge the release pull request and approve the `publish` job. Verify: `npm view signwright version` is `0.18.0` with provenance, the tag and the GitHub release `v0.18.0` exist, and the App's tag run (actor `brunosouzas-signwright-release[bot]`) stopped in `detect`.
-8. **Owner, right after:** on npmjs.com, `signwright` → Settings → Publishing access: choose "Require two-factor authentication and disallow tokens"; revoke the token (Access Tokens → `signwright first release` → Delete) and delete the secret `NPM_TOKEN`. Do **not** add the trusted publisher yet: a new configuration that does not publish within 2 days expires ([npm, trusted publishers](https://docs.npmjs.com/trusted-publishers)).
-9. **Owner, only after step 7 is verified:** deprecate the old package: `npm deprecate "@brunosouzas/design-system@*" "Renamed to signwright: https://www.npmjs.com/package/signwright"`. Its published versions stay on npm.
-10. **Owner, at the next release** (0.18.1 or later), after merging its release pull request and before approving `publish`: on `signwright` → Settings → Trusted Publisher → GitHub Actions, add user `brunosouzas`, repository `signwright`, workflow filename `release.yml`, environment `npm`; save, then approve. That publication validates it.
+1. **Before.** No release pull request is open, and `npm view @brunosouzas/signwright` answers `E404`. Owner: the token of 0.18.0 is revoked, the environment `npm` holds no `NPM_TOKEN`, and the unscoped package `signwright` disallows tokens; `@brunosouzas/stackledger` and `@brunosouzas/design-system` disallow tokens too (or the owner accepts that the token of step 5 can publish them while it lives). Merge no other releasable change until step 6 is verified.
+2. **Branch.** The change is built; the owner pushes the commits that touch `.github/workflows/`; the change is archived with checks green.
+3. **Merge** with the title `feat!: publish the package as @brunosouzas/signwright`. `release.yml` must stop in `detect` (the version is unchanged), and the `Release PR` run must succeed. Nothing is published.
+4. **Check the release pull request** `chore(main): release 0.19.0`: it lists only commits after `v0.18.0`, and it changes `package.json`, `package-lock.json`, the manifest and `CHANGELOG.md`, keeping the name `@brunosouzas/signwright`. Otherwise do not merge it: investigate, or force the version with `Release-As: 0.19.0`. Do not merge it yet.
+5. **Owner, immediately before step 6:** create the npm token ([The first publication's token](#the-first-publications-token)) and add it as the secret `NPM_TOKEN` of the environment `npm`.
+6. **Owner:** merge the release pull request and approve the `publish` job. Verify: `npm view @brunosouzas/signwright version` is `0.19.0` with provenance; the package is listed under the organisation `brunosouzas` on npmjs.com; the tag and the GitHub release `v0.19.0` exist; and the App's tag run (actor `brunosouzas-signwright-release[bot]`) stopped in `detect`.
+7. **Owner, right after:** on npmjs.com, `@brunosouzas/signwright` → Settings → Publishing access: choose "Require two-factor authentication and disallow tokens"; revoke the token and delete the secret `NPM_TOKEN`. Do **not** add the trusted publisher yet: a new configuration that does not publish within 2 days expires ([npm, trusted publishers](https://docs.npmjs.com/trusted-publishers)).
+8. **Owner, only after step 6 is verified:** deprecate both old packages; their published versions stay on npm.
+
+   ```sh
+   npm deprecate "signwright@*" "Moved to @brunosouzas/signwright: https://www.npmjs.com/package/@brunosouzas/signwright"
+   npm deprecate "@brunosouzas/design-system@*" "Moved to @brunosouzas/signwright: https://www.npmjs.com/package/@brunosouzas/signwright"
+   ```
+
+   Verify: `npm view signwright@0.18.0 deprecated` and `npm view @brunosouzas/design-system@0.17.0 deprecated` print the message.
+9. **Owner, at the next release** (0.19.1 or later), after merging its release pull request and right before approving `publish`: on `@brunosouzas/signwright` → Settings → Trusted Publisher → GitHub Actions, add user `brunosouzas`, repository `signwright`, workflow filename `release.yml`, environment `npm`; save, then approve. That publication validates it.
+
+Between steps 3 and 6 the README names a package that is not on npm yet.
 
 The workflow always passes `NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}`. With the secret gone it is empty, and npm publishes through OpenID Connect: the job proves who it is with a short-lived token from GitHub, and no long-lived npm token exists anywhere.
 
@@ -85,38 +91,39 @@ The workflow always passes `NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}`. With the
 
 Turn on two-factor authentication for the npm account ([npm docs](https://docs.npmjs.com/configuring-two-factor-authentication)) if it is not on. Then Access Tokens → Generate New Token → Granular Access Token ([npm docs](https://docs.npmjs.com/creating-and-viewing-access-tokens)):
 
-- Name: `signwright first release`.
+- Name: `signwright scoped first release`.
 - Expiration: the shortest the page allows.
-- Packages and scopes: **All Packages**, permission **Read and write (publish and stage)**. A package that does not exist cannot be selected, and an unscoped name has no scope to limit the token to.
+- Packages and scopes: permission **Read and write (publish and stage)** for the scope `@brunosouzas` only.
 - Tick **Bypass two-factor authentication**: the job cannot answer a two-factor prompt.
 - Organisations: no access.
 
-While it lives, this token can publish every package of the account that does not disallow tokens. Copy it once; never paste it anywhere but the secret, which only the approved `publish` job can read.
+While it lives, this token can publish every package of the scope that does not disallow tokens. Copy it once; never paste it anywhere but the secret, which only the approved `publish` job can read.
 
 ### The way back
 
 | Failure | Way back |
 |---|---|
-| The rename is dropped after step 3, before step 4 | Owner renames the repository, the App and the 1Password item back |
-| `publish` fails, nothing on npm, cause outside the code (token, secret, approval settings) | Fix it, "Re-run failed jobs". The script reuses its tag |
-| Same, but the run's artifact expired (7 days) or the cause is in the repository | Merge the fix, if any, with a non-releasing title (`ci:`, `chore:`), keeping version 0.18.0. Owner deletes the tag `v0.18.0` and pushes it on the commit to release |
-| npm refuses the name | Nothing is published. Owner revokes the token and deletes `NPM_TOKEN` at once, then picks another name (a new change) or drops the rename. The tag `v0.18.0` stays without an npm version or GitHub release, so the next version is 0.18.1. Leave the old package undeprecated |
-| The rename is dropped after step 4, nothing on `signwright` | Owner renames the repository and the App back; a `revert:` pull request, whose workflow changes the owner pushes; delete `NPM_TOKEN` and revoke the token. The next release publishes `@brunosouzas/design-system` through its old trusted publisher: 0.18.1 if step 7 ran (the tag `v0.18.0` stays without an npm version). Otherwise read the version release-please proposes and force another with `Release-As:` if wrong; its changelog may list the rename and its revert, which stays |
-| `signwright@0.18.0` is on npm but wrong or without provenance | npm never takes the same version twice: owner deprecates it, fix and release 0.18.1 |
+| The change is dropped before step 3 | Close the pull request; nothing outside the repository changed |
+| `publish` fails, nothing on npm, cause outside the code (token, scope rights, secret, approval; an `E403` or `E402` naming the account's or organisation's permissions) | Fix it, "Re-run failed jobs". The script reuses its tag |
+| The `check` job fails (tests, audit, network) | Cause outside the code: "Re-run failed jobs". Cause in the repository: fix with a non-releasing title, keep version 0.19.0, and the owner pushes the tag `v0.19.0` on the fix commit (`check` runs before the tag exists) |
+| `publish` fails and the run's artifact expired (7 days) or the cause is in the repository | Merge the fix, if any, with a non-releasing title (`ci:`, `chore:`), keeping version 0.19.0. Owner deletes the tag `v0.19.0` and pushes it on the commit to release |
+| npm refuses the package name itself (the error names the package, not the permissions) | Owner revokes the token and deletes `NPM_TOKEN` at once; then a new change picks another name, or the next row. Deprecate nothing. With the tag `v0.19.0` made, the next version is 0.19.1 |
+| The change is dropped after step 3, nothing on `@brunosouzas/signwright` | A `revert:` pull request (the owner pushes its workflow commit); revoke the token and delete `NPM_TOKEN`. Check the proposed version: 0.19.1 if the tag `v0.19.0` exists; with no tag, 0.19.0 is accepted. Force another with `Release-As:` if wrong. `signwright` disallows tokens, so the owner adds a trusted publisher on it right before approving that release |
+| 0.19.0 is on npm but wrong or without provenance | npm never takes the same version twice: finish step 7, deprecate 0.19.0, fix and release 0.19.1 as in step 9; step 8 waits for a good version |
 | npm published, the GitHub release failed | "Re-run failed jobs" |
-| Step 8 is not finished | The token still publishes: finish step 8 before any other release |
+| Step 7 is not finished | The token still publishes: finish step 7 before any other release |
 | A later `publish` is refused by OpenID Connect (trusted publisher missing, wrong or expired) | Delete and re-create the trusted publisher, then "Re-run failed jobs" within the run's 7 days; the script reuses its tag |
-| The App name is refused at step 3, or its bot user does not answer | Keep the old App name: set `RELEASE_APP_BOT` and its test back on the pull request (the owner pushes the workflow commit and approves again), or pick another name the same way |
+| A deprecation is wrong | Run `npm deprecate` again with the right text; an empty message removes it |
 
 ## The GitHub environment and the tag ruleset
 
-Both were set up for the first release of the package and stay through the repository's rename (checked at step 3).
+Both were set up for the first release of the package and stay as they are.
 
 **Environment `npm`** (Settings → Environments, [GitHub docs](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)):
 
 - **Required reviewers:** the owner. "Prevent self-review" is off: the owner pushes the tag and approves his own run.
 - **Deployment branches and tags:** "Selected branches and tags", with the branch rule `main` and the tag rule `v*`.
-- **Environment secrets:** `NPM_TOKEN` exists only between steps 6 and 8 above. It is an environment secret, not a repository secret, so only the approved `publish` job can read it.
+- **Environment secrets:** `NPM_TOKEN` exists only between steps 5 and 7 above. It is an environment secret, not a repository secret, so only the approved `publish` job can read it.
 
 **Tag ruleset** (Settings → Rules → Rulesets, [GitHub docs](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)):
 
@@ -130,7 +137,7 @@ Both were set up for the first release of the package and stay through the repos
 **On npm.** The package page on npmjs.com shows a provenance badge naming the repository, the workflow and the commit. From the command line:
 
 ```sh
-npm view signwright@0.18.0 dist --json   # integrity and attestations.provenance
+npm view @brunosouzas/signwright@0.19.0 dist --json   # integrity and attestations.provenance
 ```
 
 **Signatures and provenance of an install.** In a scratch folder, not in a project:
@@ -138,11 +145,11 @@ npm view signwright@0.18.0 dist --json   # integrity and attestations.provenance
 ```sh
 mkdir signwright-check && cd signwright-check
 npm init -y
-npm install signwright@0.18.0
+npm install @brunosouzas/signwright@0.19.0
 npm audit signatures
 ```
 
-`npm audit signatures` checks the registry signature of every installed package and the provenance attestation of those that have one; `signwright` must be counted under "verified attestation". Then delete the folder.
+`npm audit signatures` checks the registry signature of every installed package and the provenance attestation of those that have one; `@brunosouzas/signwright` must be counted under "verified attestation". Then delete the folder.
 
 **What this proves.** Provenance says the tarball on npm was built by `release.yml` in `brunosouzas/signwright` from the tagged commit; it does not say the code is safe. The tarball on npm is the one the `check` job tested and audited: `publish` uploads those bytes and builds nothing.
 

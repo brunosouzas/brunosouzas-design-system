@@ -1,6 +1,6 @@
 # ADR 0010: The product is named signwright
 
-- Status: accepted
+- Status: accepted, the package name superseded by [ADR 0011](0011-scoped-package-name.md)
 - Date: 2026-12-01
 
 ## Context
