@@ -2,7 +2,7 @@
 schema: spec-driven
 
 context: |
-  brunosouzas-design-system is the public visual identity of the technical
+  signwright is the public visual identity of the technical
   blog brunosouzas.com (Apache-2.0). One source of design tokens (semantic
   colours, typography, outline, hard offset shadow, radius, motion timings)
   is exported to CSS variables, TypeScript and JSON. React components built

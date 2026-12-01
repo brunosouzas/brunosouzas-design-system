@@ -38,7 +38,7 @@ Unchanged: brand identifiers (the `brunosouzas` link icon with its title and des
 
 ## Open questions (gate 1)
 
-The specs and tasks follow each recommendation; another answer changes them before the build.
+Answered by the owner at gate 1 on 2026-12-01 ("Aprovo", approving commit dc1a1d2 with the three recommendations): no alias; `SIGNWRIGHT_CHROME`; the App becomes `brunosouzas-signwright-release`.
 
 1. **Compatibility alias?** Recommended: none. No `brunosouzas-cover` bin in `signwright` and no shim release of the old package.
 2. **`BRUNOSOUZAS_CHROME`?** Recommended: `SIGNWRIGHT_CHROME`, no alias (repository-only script).

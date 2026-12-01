@@ -94,7 +94,7 @@ describe("Release detection", { timeout: 30_000 }, () => {
     const result = spawnSync("node", [join(ROOT, "scripts/release-detect.mjs"), ...args], {
       cwd: repo,
       encoding: "utf8",
-      env: { ...process.env, RELEASE_APP_BOT: "brunosouzas-design-system-release[bot]" },
+      env: { ...process.env, RELEASE_APP_BOT: "brunosouzas-signwright-release[bot]" },
     });
     return { status: result.status, out: result.stdout, why: result.stderr };
   };
@@ -128,18 +128,20 @@ describe("Release detection", { timeout: 30_000 }, () => {
   test("A tag pushed by the release app releases nothing; by a person or another app it goes to the tag check (AB#251)", () => {
     const { repo, bump } = history();
     const zero = "0000000000000000000000000000000000000000";
-    const byApp = detect(repo, "tag", "v0.2.0", zero, bump, "false", "brunosouzas-design-system-release[bot]");
+    const byApp = detect(repo, "tag", "v0.2.0", zero, bump, "false", "brunosouzas-signwright-release[bot]");
     expect(byApp).toMatchObject({ status: 0, out: "release=false\ntag=v0.2.0\n" });
     expect(byApp.why).toMatch(/run that created it/);
     expect(detect(repo, "tag", "v0.2.0", zero, bump, "false", "brunosouzas").out).toBe("release=true\ntag=v0.2.0\n");
     expect(detect(repo, "tag", "v0.2.0", zero, bump, "false", "").out).toBe("release=true\ntag=v0.2.0\n");
     expect(detect(repo, "tag", "v0.2.0", zero, bump, "false", "other-app[bot]").out).toBe("release=true\ntag=v0.2.0\n");
+    // The app's name before the rename is any other actor now.
+    expect(detect(repo, "tag", "v0.2.0", zero, bump, "false", "brunosouzas-design-system-release[bot]").out).toBe("release=true\ntag=v0.2.0\n");
   });
 
   test("The workflow hands detect the actor and the release app's bot name (AB#251)", () => {
     const workflow = readFileSync(join(ROOT, ".github/workflows/release.yml"), "utf8");
     expect(workflow).toMatch(/ACTOR: \$\{\{ github\.actor \}\}/);
-    expect(workflow).toMatch(/RELEASE_APP_BOT: brunosouzas-design-system-release\[bot\]/);
+    expect(workflow).toMatch(/RELEASE_APP_BOT: brunosouzas-signwright-release\[bot\]/);
     expect(workflow).toMatch(/release-detect\.mjs "\$REF_TYPE" "\$REF_NAME" "\$BEFORE" "\$GITHUB_SHA" "\$FORCED" "\$ACTOR"/);
   });
 
@@ -306,6 +308,15 @@ describe("Release publish script", () => {
     expect(published(result.calls)).toBe(true);
   });
 
+  test("npm asked under the manifest name", () => {
+    const { name } = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { name: string };
+    const result = stubs()(absent);
+    expect(result.status, result.stderr).toBe(0);
+    const view = result.calls.indexOf(`npm view ${name}@0.1.0 dist --json`);
+    expect(view).toBeGreaterThan(-1);
+    expect(result.calls.findIndex((call) => call.startsWith("npm publish"))).toBeGreaterThan(view);
+  });
+
   test("Same bytes with provenance: does not publish again", () => {
     const run = stubs();
     const result = run({ NPM_VIEW_STATUS: "0", NPM_VIEW_OUT: '{"integrity":"sha512-good","attestations":{"provenance":{}}}', GH_VIEW_STATUS: "0" });
@@ -321,6 +332,7 @@ describe("Release publish script", () => {
     ]) {
       const result = stubs()(env);
       expect(result.status, JSON.stringify(env)).toBe(1);
+      expect(result.stderr, JSON.stringify(env)).toContain("signwright@0.1.0");
       expect(published(result.calls)).toBe(false);
       expect(result.calls.some((call) => call.startsWith("gh"))).toBe(false);
     }

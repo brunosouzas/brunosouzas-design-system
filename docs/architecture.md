@@ -8,7 +8,7 @@ One token source and a library of pure drawing functions, published as an npm pa
 flowchart LR
   repo["this repository"]
   actions["GitHub Actions<br/>CI and release"]
-  npm["npm<br/>@brunosouzas/design-system"]
+  npm["npm<br/>signwright"]
   site["brunosouzas.com"]
   ledger["stackledger"]
   articles["published articles<br/>(source of on-screen words)"]
@@ -46,7 +46,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
   actor C as Caller
-  participant K as brunosouzas-cover
+  participant K as signwright-cover
   participant V as pieces/cover.ts
   participant F as fonts/embed.ts
   participant O as Output file
