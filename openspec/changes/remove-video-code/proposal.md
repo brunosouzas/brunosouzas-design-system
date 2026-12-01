@@ -1,0 +1,56 @@
+# Move the video code to brunosouzas-videos
+
+## Why
+
+The video scenes live inside this open-source library, so whoever adopts it receives the owner's EIP videos and the repository grows with every video. On 2026-12-01 the owner chose to separate them now (SW-272). The private repository `brunosouzas/brunosouzas-videos` already holds the video code, imported from this repository at `ef30ec7`.
+
+## What Changes
+
+- **Removed:** the scenes, the Remotion root, the scene catalogue and kinds, the `studio`, `stills` and `render` commands, their tests and fixtures, the scene evidence in `docs/spikes/`, and the `@remotion/cli` devDependency.
+- **Kept:** pieces, cast, tokens, fonts, the cover command and the other image commands, and the motion components in `src/brand/`, unchanged (published later as `./motion`).
+- **Brand tests** that borrowed scene data move to fixtures of their own.
+- ADR 0012 records the move; README, AGENTS.md, architecture, roadmap and the OpenSpec context follow.
+- The pull request title releases nothing: `chore: move the video code to brunosouzas-videos`.
+
+## Out of scope
+
+- The `./motion` package entry, and any change to `src/brand/` or `src/pieces/`.
+- Rewriting Git history: clones keep their size until the owner decides otherwise.
+- Any change to `brunosouzas-videos`, the site or other consumers.
+- Archived OpenSpec changes, released `CHANGELOG.md` sections and ADR text (only statuses change): history stays.
+- `.github/workflows/`: nothing there calls the removed code.
+
+## Capabilities
+
+### New Capabilities
+- none
+
+### Modified Capabilities
+- `motion-components`: no longer speaks of scenes held here; its scenarios use fixtures.
+- `scene-catalogue`: retired.
+- `scene-rendering`: retired.
+
+## Impact
+
+147 tracked files leave (51 under `src/scenes/`, 2 entry files, 3 scripts, 41 under `test/scenes/`, 8 script tests, 3 fixtures, 37 evidence files of about 27 MB, 2 specs). The published package keeps the same file list; in the tarball only `package.json` and `README.md` differ, and they reach npm with the next release.
+
+## Open questions
+
+1. **Scene evidence.** The plan says it moves to the private repository, but that repository did not copy it: it links to `docs/spikes/` here at `ef30ec7`, and refuses files over 300 KB. Recommendation: delete it here and copy nothing; it stays in this public history. If history is ever rewritten, copy what should survive first.
+2. **Video plan in the roadmap** ("Videos per article" and the video rows). `brunosouzas-videos` has no roadmap. Recommendation: replace the table with a link to it at `ef30ec7`; the cards on Linear hold what is next.
+
+Both recommendations are what `design.md` and `tasks.md` assume.
+
+## Implicit requirements
+
+- **Errors and invalid input:** the removed npm scripts fail with npm's own "Missing script"; no replacement message (out of scope). Kept error scenarios stay.
+- **Limits:** n/a, no input or size limit changes; history size is out of scope.
+- **Repetition and idempotency:** n/a, no runtime behaviour is added.
+- **Concurrency:** the video paths may change on `main`, or the copy in `brunosouzas-videos` may change, before the merge: task 4.3 compares them again on the head being merged.
+- **Security:** nothing private enters this repository and no secret or permission changes; the removed files are already public and stay in history.
+- **Logs and observability:** n/a, no log or message changes.
+
+## Documentation
+
+- Repository: `README.md`, `AGENTS.md`, `docs/architecture.md`, `docs/roadmap.md`, `docs/adr/0012-videos-in-their-own-repository.md`, the ADR index and the status lines of ADRs 0001, 0004 and 0005, `openspec/config.yaml`. `docs/release.md`, `SECURITY.md` and `NOTICE` do not change.
+- Outside this change: the owner's vault notes after the merge; the `design:motion` skill (another repository), which still says scenes are made inside the design system.
