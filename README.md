@@ -436,6 +436,15 @@ const github = toSvg(el("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "
 
 `src/pieces/eip-icons.ts` holds 27 Enterprise Integration Patterns icons as data. They are redrawn from the icons by Gregor Hohpe and Bobby Woolf ([enterpriseintegrationpatterns.com](https://www.enterpriseintegrationpatterns.com/)), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); each icon keeps that credit in its description. Like every other piece, they draw no hard offset shadow (ADR 0009): the 46 ink copies the published notation drew under its faces were removed in change `flat-eip-icons-and-empty-queue`, so `eipIcon`, `nameTag` and any cover or scene that draws an icon look flat from the next release. The tests in `test/pieces/eip-icons.test.ts` and "Every cover piece is flat" in `test/pieces/node.test.ts` apply the rule in `test/pieces/eip-shadows.ts` and find any such copy again.
 
+## Upgrading to 0.19.0
+
+0.19.0 is a breaking release: the package is `@brunosouzas/signwright` ([ADR 0011](docs/adr/0011-scoped-package-name.md)). The drawn output does not change.
+
+| From | Change |
+|---|---|
+| `@brunosouzas/design-system` (0.17.0 and earlier) | depend on `@brunosouzas/signwright`, change every import (the subpaths are the same), run `signwright-cover` instead of `brunosouzas-cover` |
+| `signwright` (0.18.0) | depend on `@brunosouzas/signwright` and change every import and `npx --package`; the command stays `signwright-cover` |
+
 ## Upgrading to 0.13.0
 
 0.13.0 (card 337, change `supporting-characters`) adds the supporting cast. Nothing is removed or renamed, and every 0.12.0 call, spec and scene draws the same: the five cast pieces stay pinned against their 0.11.0 drawings (`test/fixtures/cast-0.11.0.json`), `stamp` against its 0.12.0 drawings (`test/fixtures/stamp-0.12.0.json`), and every other fixture and golden is unchanged.
