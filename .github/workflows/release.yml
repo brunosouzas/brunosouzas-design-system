@@ -1,6 +1,6 @@
 name: Release
 
-# Publishes one version of signwright to npm, with provenance, and creates its GitHub
+# Publishes one version of @brunosouzas/signwright to npm, with provenance, and creates its GitHub
 # release and its tag. How to release, the first-version bootstrap and the checks: docs/release.md.
 #
 # Two ways in (card 171):
@@ -156,8 +156,8 @@ jobs:
           # From main the script creates the tag on this commit before npm; a pushed tag already exists.
           RELEASE_COMMIT: ${{ github.ref_type == 'branch' && github.sha || '' }}
         # No comment may sit on a continued line: bash ends the command there (test/package/release.test.ts).
-        # signwright-<version>.tgz is the npm pack name of signwright.
+        # brunosouzas-signwright-<version>.tgz is the npm pack name of @brunosouzas/signwright.
         run: |
           version="${RELEASE_TAG#v}"
-          scripts/release-publish.sh "$RUNNER_TEMP/release/signwright-$version.tgz" \
+          scripts/release-publish.sh "$RUNNER_TEMP/release/brunosouzas-signwright-$version.tgz" \
             "$RUNNER_TEMP/release/integrity"
