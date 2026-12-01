@@ -1,11 +1,11 @@
 # Tasks
 
-`[owner]` marks a step only the owner does. Order across merge and owner steps: `design.md`. Test files are under `test/`; "integration" tests pack or run the real scripts.
+`[owner]` marks a step only the owner does. Every task here is done before the merge, so the change is archived with all of them ticked; the merge and the steps after it are in `design.md`, "Order", and are not tasks (card SW-273 follows them). Test files are under `test/`; "integration" tests pack or run the real scripts.
 
 ## 1. Gate and preconditions
 
 - [ ] 1.1 [owner] Answer the three open questions at gate 1; adjust specs and tasks to any other answer. Verify: answers recorded in `proposal.md`.
-- [ ] 1.2 Check no release pull request is open and the name is unused. Verify: `gh pr list -R brunosouzas/brunosouzas-design-system --state open --json headRefName` has no `release-please--` branch; `npm view signwright` answers `E404`.
+- [ ] 1.2 Check no release pull request is open and the name is unused. Verify: `gh pr list -R brunosouzas/brunosouzas-design-system --state open --json headRefName` has no `release-please--` branch; `npm view` answers `E404` for `signwright`, `sign-wright`, `sign_wright`, `sign.wright` and `signwrite`.
 
 ## 2. Package and command
 
@@ -31,16 +31,7 @@
 
 ## 6. Checks before the merge
 
-- [ ] 6.1 Old names remain only in history, the ADRs, the rename's own documents and the negative tests. Verify: `git grep -lIE '@brunosouzas/design-system|brunosouzas-design-system|brunosouzas-cover|BRUNOSOUZAS_' -- . ':!CHANGELOG.md' ':!docs/spikes' ':!openspec/changes'` lists only `docs/adr/0005-*`, `0006-*`, `0008-*`, `0010-*`, `docs/adr/README.md` (if row 0010 names it), `docs/release.md` (deprecation and way back), `docs/roadmap.md` (delivered row), `test/fixtures/covers/README.md`, `test/package/package.test.ts`, `test/package/release.test.ts`, `test/scripts/png.test.ts`, and, after the archive, `openspec/specs/npm-package/spec.md` and `openspec/specs/cover-cli/spec.md`.
+- [ ] 6.1 Old names remain only in history, the ADRs, the rename's own documents and the negative tests. Verify: `git grep -lIE '@brunosouzas/design-system|brunosouzas-design-system|brunosouzas-cover|brunosouzas-png|BRUNOSOUZAS_' -- . ':!CHANGELOG.md' ':!docs/spikes' ':!openspec/changes'` lists only `docs/adr/0005-*`, `0006-*`, `0008-*`, `0010-*`, `docs/adr/README.md` (if row 0010 names it), `docs/release.md` (deprecation and way back), `docs/roadmap.md` (delivered row), `test/fixtures/covers/README.md`, `test/package/package.test.ts`, `test/package/release.test.ts`, `test/scripts/png.test.ts`, and, after the archive, `openspec/specs/npm-package/spec.md` and `openspec/specs/cover-cli/spec.md`.
 - [ ] 6.2 No drawn output or brand identifier changed. Verify: `git diff --exit-code ef30ec7 -- tokens src/brand src/scenes 'test/fixtures' 'src/pieces/*.ts' ':!src/pieces/index.ts'` prints nothing and exits 0; `npm test` (goldens) passes.
-- [ ] 6.3 Full check: `npm ci && npm run typecheck && npm run tokens:check && npm run build && npm test`, then `openspec archive rename-to-signwright -y` and `openspec validate --all --strict`. All exit 0.
-- [ ] 6.4 [owner] Push the commits that change `.github/workflows/`. Verify: the pull request's checks pass.
-
-## 7. Merge and publication (after the merge, `design.md` order)
-
-- [ ] 7.1 [owner] Rename the repository, the App and the 1Password item. Verify: `design.md` "Not verified" rows 1 and 2.
-- [ ] 7.2 Merge with title `feat!: rename the package to signwright`; update the local remote URL. Verify: `release.yml` stops in `detect`; the release pull request passes row 3.
-- [ ] 7.3 [owner] Create the token and `NPM_TOKEN`, merge the release pull request, approve `publish`. Verify: `npm view signwright version` is `0.18.0`; `npm audit signatures` in a scratch folder counts it as attested; tag and release exist.
-- [ ] 7.4 [owner] Disallow tokens, revoke the token, delete `NPM_TOKEN`. Verify: the npm settings page and the environment's secret list.
-- [ ] 7.5 [owner] Deprecate the old package. Verify: `npm view @brunosouzas/design-system deprecated` shows the pointer.
-- [ ] 7.6 [owner] At the next release, add the trusted publisher before approving `publish` (`design.md`, step 10). Verify: that version publishes with provenance. Not needed to archive the change.
+- [ ] 6.3 [owner] Push the commits that change `.github/workflows/`. Done before 6.4; the agent pushes the later commits. Verify: the pushed branch holds them and its checks pass.
+- [ ] 6.4 Full check: `npm ci && npm run typecheck && npm run tokens:check && npm run build && npm test`, then `openspec archive rename-to-signwright -y` and `openspec validate --all --strict`. All exit 0.

@@ -37,7 +37,7 @@ The package's `bin` SHALL hold exactly one command, `signwright-cover`, which ru
 - **THEN** it resolves to a tree whose `style` holds one `@font-face`
 
 #### Scenario: No package of that name above the module
-- **WHEN** a copy of the installed package whose manifest name is `@brunosouzas/design-system` gets the same call
+- **WHEN** a copy of the installed package, placed beside it in the same `node_modules` (so `harfbuzzjs` resolves) and whose manifest name is `@brunosouzas/design-system`, gets the same call
 - **THEN** the call rejects with an error that starts `cannot find the fonts/ folder of signwright above`
 
 ### Requirement: Release publishes signwright

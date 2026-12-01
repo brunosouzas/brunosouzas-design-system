@@ -32,7 +32,7 @@ Chosen: the normal release path (release pull request, `release.yml`, `npm` envi
 
 "Owner" steps are never the agent's. Do not skip ahead.
 
-1. **Before.** No release pull request open; `npm view signwright` answers `E404`. Merge no other releasable change until step 7 is done.
+1. **Before.** No release pull request open; `npm view` answers `E404` for `signwright`, `sign-wright`, `sign_wright`, `sign.wright` and `signwrite`. Merge no other releasable change until step 7 is done.
 2. **Branch.** Build the change, archive it, checks green. The owner pushes the commits that touch `.github/workflows/`. The pull request waits, approved, not merged.
 3. **Owner, then merge at once:** (a) rename the repository to `signwright`; (b) rename the App to `brunosouzas-signwright-release` and its 1Password item to `GitHub App - brunosouzas-signwright-release`. Run the read checks of "Not verified" rows 1 and 2.
 4. **Merge** with the title `feat!: rename the package to signwright`. `release.yml` must stop in `detect` (version unchanged). Nothing is published.
@@ -52,13 +52,13 @@ Why this order: until step 4, `main` keeps the old name and nothing releasable i
 | Change dropped after step 3, before 4 | Owner renames repository, App and item back |
 | `publish` fails, nothing on npm, cause outside the code (token, secret, approval settings) | Fix it, "Re-run failed jobs". The script reuses its tag |
 | Same, but the run's artifact expired (7 days) or the cause is in the repository | Merge the fix, if any, with a non-releasing title (`ci:`, `chore:`), keeping version 0.18.0. Owner deletes the tag `v0.18.0` and pushes it on the commit to release |
-| npm refuses the name | Nothing is published. Stop: the owner picks another name (new change), or drops the rename (next row). Leave the old package undeprecated |
+| npm refuses the name | Nothing is published. The owner revokes the token and deletes `NPM_TOKEN` at once, whatever comes next, then picks another name (new change) or drops the rename (next row). The tag `v0.18.0` stays without an npm version or GitHub release, so the next version is 0.18.1. Leave the old package undeprecated |
 | Rename dropped after step 4, nothing on `signwright` | Owner renames repository and App back; revert pull request (`revert:`), whose workflow changes the owner pushes; delete `NPM_TOKEN` and revoke the token. The next release publishes the old package through its old trusted publisher: 0.18.1 if step 7 ran (the tag `v0.18.0` stays without an npm version). Otherwise read the version release-please proposes (not verified) and force another with `Release-As:` if wrong; its changelog may list the rename and its revert, which is accurate and stays |
 | `signwright@0.18.0` on npm but wrong or without provenance | npm never takes the same version twice: owner deprecates it, fix and release 0.18.1 |
 | npm publish done, GitHub release failed | "Re-run failed jobs" |
 | Step 8 not finished | The token still publishes: finish step 8 before any other release |
 | `publish` of a later release refused by OIDC (trusted publisher missing, wrong or expired) | Delete and re-create the trusted publisher, then "Re-run failed jobs" within the run's 7 days; the script reuses its tag |
-| The App name `brunosouzas-signwright-release` is refused at step 3 | Keep the old App name: set `RELEASE_APP_BOT` and its test back on the pull request (the owner pushes the workflow commit, then approves again), or pick another name the same way |
+| The App name `brunosouzas-signwright-release` is refused at step 3, or the rename leaves `gh api 'users/brunosouzas-signwright-release%5Bbot%5D'` unanswered | Keep the old App name: set `RELEASE_APP_BOT` and its test back on the pull request (the owner pushes the workflow commit, then approves again), or pick another name the same way |
 
 ## Not verified
 
