@@ -10,7 +10,7 @@ Checked on 2026-12-01:
 - Every file to delete here, the two specs included, is identical to `ef30ec7`, a commit on `main`.
 - Its two specs hold every requirement name of ours, plus those of SW-163.
 - `src/brand/` there is this one with only the import paths changed.
-- The 37 evidence files are not there (open question 1).
+- The 37 evidence files are not there, nor are the archived scene changes; its README links to both here at `ef30ec7` (open question 1).
 
 ## Deleted
 
@@ -38,14 +38,15 @@ Three brand tests import scenes and one scans them. Tests move before the scenes
 
 | Test | Change |
 |---|---|
-| `test/brand/motion.test.ts` | imports `test/fixtures/state-timeline.ts`, a frozen copy of the circuit-breaker timeline (`StateId`, phases, `timeline`; no words), so every frame and expected value stands. It also takes, from `test/scenes/circuit-breaker.test.ts`, the three "State block contents" tests, the two caption tests (without the text-table assertions) and the `pillAt` frames: they are the only tests of `blockContents`, `captionAt` and `pillAt` |
+| `test/brand/motion.test.ts` | imports `test/fixtures/state-timeline.ts`, a frozen copy of the circuit-breaker timeline (`StateId`, phases, `timeline`; no words), so every frame and expected value stands. It also takes, from `test/scenes/circuit-breaker.test.ts`, the three "State block contents" tests, the two caption tests (without the text-table assertions; describe "Caption at a frame") and the draw and pill frames, as "Pill after its arrow" plus the new "Transition that fires twice" (describe "Pill pop-in frame"): they are the only tests of `blockContents`, `captionAt` and `pillAt` |
 | `test/brand/flow-motion.test.ts` | the null-point case uses a literal path through `positionedTokenAt` and `positionedTokenDrawing` instead of the publish-subscribe layout |
-| `test/brand/svg-fonts.test.ts` | "Every scene word mapped" uses two layer trees built from pieces; the topology re-export assertion goes |
-| `test/brand/no-colour-literals.test.ts` | scans `src/brand/` only |
-| `test/brand/flow-components.test.ts` | gains "Token change reaches the components" on the shape data (the old scenario needed a rendered still) |
+| `test/brand/svg-fonts.test.ts` | describe renamed "Sans family mapping for SVG words"; "Every scene word mapped" and the topology re-export assertion go |
+| `test/brand/no-colour-literals.test.ts` | scans `src/brand/` only; describe renamed "Component values come from the tokens"; gains "Component source reads the tokens", which reads each component's source as "No ring constant in the component" does |
+| `test/brand/flow-components.test.ts` | gains "Flow shapes drawn from the tokens" on the shape data |
+| `test/brand/stage-rings.test.ts` | describe renamed "Rings read the scene tokens"; "Existing scenes keep their rings" renamed "Rings of 0.11.0 kept" |
 | `test/brand/token-radius.test.ts` | comment only |
 
-No kept test renders a component; that was already so.
+No kept test renders a component; that was already so. The old "Token change reaches the components" asked for a still: reading the source proves here that outlines, shadows and widths come from the tokens, and render proof is now where videos are rendered. Where a scenario had to be dropped, the requirement is removed and added under a new name, because a `MODIFIED` block cannot drop one.
 
 A dry run on a scratch copy (deletions, `@remotion/cli` removed, a rough version of the first four rows) passed type-check, build and all remaining tests; before the test edits only those four brand tests failed.
 
@@ -62,12 +63,12 @@ A dry run on a scratch copy (deletions, `@remotion/cli` removed, a rough version
 - `AGENTS.md`: intro, layout and commands lose scenes. Rules: the source rule keeps its piece part (ADR 0004) without catalogue scenes and ADR 0005; the render and owner-approves-scene rules become "no scene, Remotion root or video file in this repository (ADR 0012); the owner approves visual changes from renders, no model scores them". Colour meaning stays. New: a change to `src/brand/` must be copied to `brunosouzas-videos` until the package publishes it.
 - `openspec/config.yaml` `context`: the same facts.
 - `docs/architecture.md`: context and dependency diagrams, no "Rendering a scene", module map, decisions.
-- `docs/roadmap.md`: a row for this change; row 15 marked moved; "Videos per article" replaced (open question 2).
+- `docs/roadmap.md`: a row for this change; row 2 no longer points to a list below; rows 11 (video on the site), 12 (designer skill for videos) and 15 (published catalogue) marked outside this repository; "Videos per article" replaced (open question 2).
 
 ## ADR 0012: videos in their own repository
 
-Options: keep them here; move them to a private repository that depends on the published package (chosen, 2026-12-01); also rewrite history (not now). Decision: the library keeps pieces, cast, tokens, fonts, the cover command and the motion components, to be published as `./motion`; scenes live in `brunosouzas-videos`. Consequences: that repository copies `src/brand/` from `ef30ec7` until then; a new piece needs a release before a video uses it; scene history stays here. ADRs 0001, 0004 and 0005 are amended, not superseded: Remotion still draws `src/brand/`, the approved-source rule still governs pieces, and their scene clauses now apply in the other repository.
+Options: keep them here; move them to a private repository that depends on the published package (chosen, 2026-12-01); also rewrite history (not now). Decision: the library keeps pieces, cast, tokens, fonts, the cover command and the motion components, to be published as `./motion`; scenes live in `brunosouzas-videos`. Consequences: that repository copies `src/brand/` from `ef30ec7` until then; a new piece needs a release before a video uses it; scene history stays here. ADRs 0001, 0004, 0005 and 0007 are amended, not superseded: Remotion still draws `src/brand/`, the approved-source rule still governs pieces, ADR 0007 still defines the cast, and their scene clauses now apply in the other repository. In ADR 0007 those are "Unchanged from ADR 0005" (neutral videos, caption, gesture vocabulary, 16:9, storyboard gate) and the consequence that EIP video cards start with a storyboard.
 
 ## Release and way back
 
-`chore:` releases nothing, and `version` is untouched. The change is archived in the same pull request, after every task. Way back: revert the merge commit.
+`chore:` releases nothing, and `version` is untouched. The change is archived in the same pull request, after sections 1 to 3 of the tasks, and the final checks run on the archived tree; their boxes are ticked in the archived `tasks.md`. Way back: revert the merge commit.

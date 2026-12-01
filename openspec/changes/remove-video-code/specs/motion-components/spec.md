@@ -1,21 +1,6 @@
 ## ADDED Requirements
 
-### Requirement: Rings read the scene tokens
-The `Rings` component SHALL draw one circle per `stageRingRadii(width, height)` radius, centred on its `cx`, `cy`, with no fill, stroked `color.ring` at `scene.ringWidth`, over a `color.panel` rect, fading in as today, and SHALL keep no ring constant of its own. For 16:9 and 4:5 frames it SHALL draw the rings of 0.11.0.
-
-#### Scenario: Existing scenes keep their rings
-- **GIVEN** `test/fixtures/scene-rings-0.11.0.json`, written before any change from the 0.11.0 constants (first radius 100, step 34, reach 1.2) for the 16:9 and 4:5 frames of two 0.11.0 scenes
-- **WHEN** `stageRingRadii` is called with each entry's width and height
-- **THEN** it returns the pinned radii, and `scene.ringWidth` equals the pinned stroke width 2.5
-
-#### Scenario: No ring constant in the component
-- **GIVEN** `src/brand/components.tsx` after the change
-- **WHEN** the test reads it
-- **THEN** it declares none of `RING_FIRST_RADIUS`, `RING_STEP`, `RING_STROKE`, `RING_REACH`, and the `Rings` component calls `stageRingRadii` and reads `scene.ringWidth`
-
-## MODIFIED Requirements
-
-### Requirement: Components take values only from the tokens
+### Requirement: Component values come from the tokens
 Every colour, and every value a token group defines (outlines, shadows, radii, fonts, motion timings), SHALL come from the generated TypeScript tokens. Files under `src/brand/` SHALL contain no colour literal (`#` with three or six hex digits, `rgb(`, `hsl(`); `transparent` and `none` are allowed. The component constants stay in code; choreography frames belong to the timeline the caller supplies.
 
 #### Scenario: Colour literal in a component
@@ -26,9 +11,64 @@ Every colour, and every value a token group defines (outlines, shadows, radii, f
 - **WHEN** the test scans the repository's `src/brand/`
 - **THEN** it reports no colour literal, and no file reads a top-level state colour (`color.healthy` … `color.failFast`) instead of `color.state.*`
 
-#### Scenario: Token change reaches the components
+#### Scenario: Flow shapes drawn from the tokens
 - **WHEN** the drawing data of the exchange, queue and tagged container shapes is read
 - **THEN** each outline is the built `color.ink` and each shadow the built `shadow.block`, which is 0
+
+#### Scenario: Component source reads the tokens
+- **WHEN** the test reads `src/brand/components.tsx` and `src/brand/flow-components.tsx`
+- **THEN** `InkBlock` reads `outline.block`, `radius.block` and `shadow.block`; `Pill` and `ContainerTab` read `outline.small`, `radius.pill` and `shadow.pill`; `CallSquare` reads `outline.small`, `radius.small` and `shadow.small`; `Tokens` reads `outline.small` and `shadow.small`; `Arrow` reads `outline.arrow`; `Countdown` reads `outline.small`; and no `strokeWidth`, `border`, `borderRadius` or `boxShadow` starts with a number
+
+### Requirement: Rings read the scene tokens
+The `Rings` component SHALL draw one circle per `stageRingRadii(width, height)` radius, centred on its `cx`, `cy`, with no fill, stroked `color.ring` at `scene.ringWidth`, over a `color.panel` rect, fading in as today, and SHALL keep no ring constant of its own. For 16:9 and 4:5 frames it SHALL draw the rings of 0.11.0.
+
+#### Scenario: Rings of 0.11.0 kept
+- **GIVEN** `test/fixtures/scene-rings-0.11.0.json`, written before any change from the 0.11.0 constants (first radius 100, step 34, reach 1.2) for the 16:9 and 4:5 frames of two 0.11.0 scenes
+- **WHEN** `stageRingRadii` is called with each entry's width and height
+- **THEN** it returns the pinned radii, and `scene.ringWidth` equals the pinned stroke width 2.5
+
+#### Scenario: No ring constant in the component
+- **GIVEN** `src/brand/components.tsx` after the change
+- **WHEN** the test reads it
+- **THEN** it declares none of `RING_FIRST_RADIUS`, `RING_STEP`, `RING_STROKE`, `RING_REACH`, and the `Rings` component calls `stageRingRadii` and reads `scene.ringWidth`
+
+### Requirement: Sans family mapping for SVG words
+`src/brand/` SHALL export `withSansFamily(node, family)`, a pure function returning a copy of a piece tree in which every `font-family` equal to the `font.sans` token stack becomes `family`, leaving every other attribute, node and family unchanged, so SVG words draw in the face Remotion loads.
+
+#### Scenario: Sans mapped, mono kept
+- **GIVEN** a tree holding a `diagramBox` word in the sans stack and an `edgeLabel` code span in the mono stack
+- **WHEN** `withSansFamily(tree, "Loaded Sans, sans-serif")` runs
+- **THEN** no `font-family` equals `font.sans`, the sans nodes read the loaded family, the mono nodes keep `font.mono`, the number of `font-family` attributes is unchanged, and the input tree is not modified
+
+#### Scenario: Tree without words
+- **GIVEN** a tree with no `font-family` attribute
+- **WHEN** `withSansFamily` runs
+- **THEN** it returns a tree deep-equal to the input
+
+### Requirement: Caption at a frame
+`captionAt(frame, phases)` SHALL return no caption before the first phase starts, and from then on the state of the latest phase that has started, fully opaque once `motion.fade` frames have passed since that start.
+
+#### Scenario: Caption follows the active state
+- **WHEN** it is read at the middle frame and the `to` frame of each phase of the test fixture timeline (`test/fixtures/state-timeline.ts`)
+- **THEN** it gives that phase's state at opacity 1
+
+#### Scenario: Caption outside phases
+- **WHEN** it is read at frames 0, 39, 220, 380 and 950 of that timeline, whose first phase starts at 40
+- **THEN** 0 and 39 give no caption, and 220, 380 and 950 give `closed`, `open` and `closed` at opacity 1
+
+### Requirement: Pill pop-in frame
+`pillAt(timeline, transition)` SHALL give the frame `pillDelay` frames after the transition's arrow starts drawing, which is `arrowLead` frames before the transition first fires.
+
+#### Scenario: Pill after its arrow
+- **WHEN** `arrowDrawAt` and `pillAt` are read for `toOpen`, `toHalf`, `halfToOpen` and `halfToClosed` of the test fixture timeline (`arrowLead` 18, `pillDelay` 8)
+- **THEN** the arrows start at 197, 362, 497 and 772, and the pills at 205, 370, 505 and 780
+
+#### Scenario: Transition that fires twice
+- **GIVEN** that timeline, where `toHalf` fires at 380 and 630
+- **WHEN** `pillAt` is read for `toHalf`
+- **THEN** it gives 370, from the first fire only
+
+## MODIFIED Requirements
 
 ### Requirement: Focus on the active state
 Focus SHALL give each state block an opacity factor and a scale factor, multiplied with its pop-in animation. From the first phase's start, the latest started phase's state is in focus (opacity 1, scale `motion.focusScale`); until the outro frame the others get `motion.dimOpacity`. Focus moves with a `motion.focus` spring. Before the first phase both factors are 1 for every block; from the outro on every opacity factor is 1 and the state in focus keeps its scale.
@@ -106,30 +146,20 @@ The motion components' font module, `src/brand/fonts.ts`, SHALL load Source Sans
 - **WHEN** the style is computed
 - **THEN** each throws a `RangeError` naming `radius`
 
-### Requirement: Sans family for SVG words in a frame
-`src/brand/` SHALL export `withSansFamily(node, family)`, a pure function returning a copy of a piece tree in which every `font-family` equal to the `font.sans` token stack becomes `family`, leaving every other attribute, node and family unchanged, so SVG words draw in the face Remotion loads.
-
-#### Scenario: Sans mapped, mono kept
-- **GIVEN** a tree holding a `diagramBox` word in the sans stack and an `edgeLabel` code span in the mono stack
-- **WHEN** `withSansFamily(tree, "Loaded Sans, sans-serif")` runs
-- **THEN** no `font-family` equals `font.sans`, the sans nodes read the loaded family, the mono nodes keep `font.mono`, the number of `font-family` attributes is unchanged, and the input tree is not modified
-
-#### Scenario: Tree without words
-- **GIVEN** a tree with no `font-family` attribute
-- **WHEN** `withSansFamily` runs
-- **THEN** it returns a tree deep-equal to the input
-
-#### Scenario: Every scene word mapped
-- **GIVEN** two layer trees of one frame, each built from pieces and holding words in the sans stack
-- **WHEN** each passes through `withSansFamily`
-- **THEN** each layer held the sans stack before and holds none after
-
 ## REMOVED Requirements
+
+### Requirement: Components take values only from the tokens
+**Reason**: It scanned `src/scenes/` and had a scenario that needed a rendered still; both left this repository (ADR 0012).
+**Migration**: "Component values come from the tokens" keeps the rest and reads the component source instead of a still.
 
 ### Requirement: Stage rings from the scene tokens
 **Reason**: It also bound two scenes and a local stills comparison, which left this repository (ADR 0012).
-**Migration**: "Rings read the scene tokens" keeps the rest.
+**Migration**: "Rings read the scene tokens" keeps the component's part; the scenes' part is a follow-up on SW-272 for `scene-catalogue` of `brunosouzas/brunosouzas-videos`.
+
+### Requirement: Sans family for SVG words in a frame
+**Reason**: It bound scenes held elsewhere, and its scenario "Every scene word mapped" fed their stage layers; on fixtures it would only repeat "Sans mapped, mono kept".
+**Migration**: "Sans family mapping for SVG words" keeps the function and its two other scenarios.
 
 ### Requirement: Failure and confirmation contrast
 **Reason**: It is a rule of the publish-subscribe scene, which left this repository (ADR 0012).
-**Migration**: `brunosouzas/brunosouzas-videos` holds the scene and its test, `test/scenes/publish-subscribe.test.ts`.
+**Migration**: A follow-up on SW-272 adds it to `scene-catalogue` of `brunosouzas/brunosouzas-videos`, whose `test/scenes/publish-subscribe.test.ts` already tests it.
