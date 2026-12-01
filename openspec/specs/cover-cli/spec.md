@@ -456,7 +456,7 @@ A `cover`, `banner`, `linkedin-card` or `og` spec SHALL accept an optional boole
 - **THEN** the command writes the cover with the fill and ring colours of `coverBackground.neutral`
 
 ### Requirement: Fonts embedded in every written image
-Before writing, the command SHALL pass every format's tree through `embedFonts` of `signwright/fonts` ("Fonts embedded in an SVG tree"), so the written SVG carries the subset Source faces its text uses and a reader sees Source inside an `<img>` without the fonts installed. A spec whose text needs a character the faces lack is still written; the browser draws that character from the next family of the stack.
+Before writing, the command SHALL pass every format's tree through `embedFonts` of `@brunosouzas/signwright/fonts` ("Fonts embedded in an SVG tree"), so the written SVG carries the subset Source faces its text uses and a reader sees Source inside an `<img>` without the fonts installed. A spec whose text needs a character the faces lack is still written; the browser draws that character from the next family of the stack.
 
 #### Scenario: Proof cover carries its faces
 - **WHEN** the `spec-driven-development` fixture is built

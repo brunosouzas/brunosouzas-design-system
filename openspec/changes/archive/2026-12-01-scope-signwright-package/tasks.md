@@ -5,7 +5,7 @@
 ## 1. Preconditions
 
 - [x] 1.1 Check no release pull request is open and the name is unused. Verify: `gh pr list -R brunosouzas/signwright --state open --json headRefName` has no `release-please--` branch; `npm view @brunosouzas/signwright` answers `E404`.
-- [ ] 1.2 [owner] Confirm the 0.18.0 token is revoked, `NPM_TOKEN` is deleted from the environment `npm` and `signwright` disallows tokens (finish whatever is missing). Verify: the owner's confirmation, from npmjs.com and the environment's settings page.
+- [x] 1.2 [owner] Confirm the 0.18.0 token is revoked, `NPM_TOKEN` is deleted from the environment `npm` and `signwright` disallows tokens (finish whatever is missing). Verify: the owner's confirmation, from npmjs.com and the environment's settings page.
 
 ## 2. Package
 
@@ -28,5 +28,5 @@
 
 - [x] 5.1 The unscoped name remains only where history or the old package is meant. Verify: `git grep -lP '(?<![\w/-])signwright(?=@|/(react|fonts|tokens|package))|node_modules/signwright|npm (view|install) signwright|["\x27\x60]signwright["\x27\x60/]|npm<br/>signwright|PACKAGE=signwright|release/signwright-' -- . ':!CHANGELOG.md' ':!docs/spikes' ':!openspec/changes'` lists only files of `docs/adr/`, `docs/release.md` (deprecation, way back, repository name), `docs/roadmap.md`, `test/package/package.test.ts` (negative cases) and `openspec/specs/npm-package/spec.md`; before the archive also `openspec/specs/cover-cli/spec.md` and `openspec/specs/illustration-pieces/spec.md`. Read each remaining line.
 - [x] 5.2 No drawn output or brand identifier changed. Verify: `git diff --exit-code 523d162 -- tokens src/brand src/scenes test/fixtures 'src/pieces/*.ts' ':!src/pieces/index.ts'` exits 0; `npm test` (goldens) passes.
-- [ ] 5.3 [owner] Push the commits that change `.github/workflows/`; the agent pushes the later commits. Done before 5.4. Verify: the pushed branch holds them and its checks pass.
-- [ ] 5.4 Full check: `npm ci && npm run typecheck && npm run tokens:check && npm run build && npm test`, then `openspec archive scope-signwright-package -y` and `openspec validate --all --strict`. All exit 0.
+- [x] 5.3 [owner] Push the commits that change `.github/workflows/`; the agent pushes the later commits. Done before 5.4. Verify: the pushed branch holds them and its checks pass.
+- [x] 5.4 Full check: `npm ci && npm run typecheck && npm run tokens:check && npm run build && npm test`, then `openspec archive scope-signwright-package -y` and `openspec validate --all --strict`. All exit 0.
