@@ -1,13 +1,13 @@
 {
-  "name": "@brunosouzas/design-system",
+  "name": "signwright",
   "version": "0.17.0",
   "description": "Design tokens and illustration pieces of brunosouzas.com: tokens as CSS, JSON and TypeScript, pieces that draw SVG (and React), and a cover command.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/brunosouzas/brunosouzas-design-system.git"
+    "url": "git+https://github.com/brunosouzas/signwright.git"
   },
-  "homepage": "https://github.com/brunosouzas/brunosouzas-design-system#readme",
+  "homepage": "https://github.com/brunosouzas/signwright#readme",
   "type": "module",
   "exports": {
     ".": {
@@ -31,7 +31,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "brunosouzas-cover": "dist/scripts/cover.js"
+    "signwright-cover": "dist/scripts/cover.js"
   },
   "files": [
     "dist/",

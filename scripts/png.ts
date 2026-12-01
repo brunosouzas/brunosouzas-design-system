@@ -26,7 +26,7 @@ import { tokens } from "../tokens/generated/tokens.ts";
 import { LINKEDIN_BANNER_HEIGHT, LINKEDIN_BANNER_WIDTH, LINKEDIN_PHOTO_ZONES } from "../src/pieces/cover.ts";
 
 export const PNG_USAGE = "usage: npm run png -- <file.svg> --out <file.png> [--width <px>] [--ground <#rrggbb>] [--zones]";
-export const NO_BROWSER = "npm run png needs Google Chrome or Chromium: set BRUNOSOUZAS_CHROME to its executable";
+export const NO_BROWSER = "npm run png needs Google Chrome or Chromium: set SIGNWRIGHT_CHROME to its executable";
 /** The page's margin around the image on a `--ground`. */
 export const GROUND_MARGIN = 24;
 /** The browser is stopped after this long. */
@@ -165,9 +165,9 @@ export const browserArgs = (folder: string, page: { width: number; height: numbe
 export const MAC_BROWSERS = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium"];
 export const PATH_BROWSERS = ["google-chrome", "chromium"];
 
-/** The browser to start: BRUNOSOUZAS_CHROME when set (even if missing), else the macOS apps, else PATH. */
+/** The browser to start: SIGNWRIGHT_CHROME when set (even if missing), else the macOS apps, else PATH. */
 export const findBrowser = (env: Record<string, string | undefined>, isFile: (path: string) => boolean): string | undefined => {
-  const chosen = env.BRUNOSOUZAS_CHROME;
+  const chosen = env.SIGNWRIGHT_CHROME;
   if (chosen !== undefined && chosen !== "") return isFile(chosen) ? chosen : undefined;
   for (const path of MAC_BROWSERS) if (isFile(path)) return path;
   const dirs = (env.PATH ?? "").split(delimiter).filter((dir) => dir !== "");
@@ -314,7 +314,7 @@ export const runPng = async (args: string[], io: PngIo, deps: PngDeps = {}): Pro
     return 1;
   }
   const page = pngPage(size, { width, ground, zones });
-  const folder = mkdtempSync(join(tmpdir(), "brunosouzas-png-"));
+  const folder = mkdtempSync(join(tmpdir(), "signwright-png-"));
   const partial = join(dirname(target), `.${basename(target)}.${process.pid}.tmp`);
   try {
     writeFileSync(join(folder, "image.svg"), text);

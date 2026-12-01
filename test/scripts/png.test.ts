@@ -35,7 +35,7 @@ const workspace = () => {
   const err: string[] = [];
   const calls: string[][] = [];
   /** A stand-in browser that writes a PNG of `shot` (or of its window, drawn whole) to its --screenshot path. */
-  const run = (args: string[], shot?: { width: number; height: number; drawn?: number } | "window", env: Record<string, string | undefined> = { BRUNOSOUZAS_CHROME: "/fake/chrome" }) => {
+  const run = (args: string[], shot?: { width: number; height: number; drawn?: number } | "window", env: Record<string, string | undefined> = { SIGNWRIGHT_CHROME: "/fake/chrome" }) => {
     out.length = 0;
     err.length = 0;
     return runPng(
@@ -175,17 +175,22 @@ describe("Browser for the PNG script", () => {
     const isFile = (path: string) => present.has(path);
     expect(findBrowser({ PATH: "/usr/bin" }, isFile)).toBe(MAC_BROWSERS[0]);
     expect(findBrowser({ PATH: "/usr/bin" }, (path) => path === "/usr/bin/chromium")).toBe("/usr/bin/chromium");
-    expect(findBrowser({ PATH: "/usr/bin", BRUNOSOUZAS_CHROME: "/usr/bin/chromium" }, isFile)).toBe("/usr/bin/chromium");
+    expect(findBrowser({ PATH: "/usr/bin", SIGNWRIGHT_CHROME: "/usr/bin/chromium" }, isFile)).toBe("/usr/bin/chromium");
     expect(findBrowser({ PATH: "/usr/bin" }, () => false)).toBeUndefined();
   });
 
+  test("Old variable ignored", () => {
+    const present = new Set([MAC_BROWSERS[0], "/usr/bin/chromium"]);
+    expect(findBrowser({ PATH: "/usr/bin", BRUNOSOUZAS_CHROME: "/usr/bin/chromium" }, (path) => present.has(path))).toBe(MAC_BROWSERS[0]);
+  });
+
   test("No browser", async () => {
-    expect(findBrowser({ BRUNOSOUZAS_CHROME: "/nowhere/chrome" }, (path) => path === MAC_BROWSERS[0])).toBeUndefined();
+    expect(findBrowser({ SIGNWRIGHT_CHROME: "/nowhere/chrome" }, (path) => path === MAC_BROWSERS[0])).toBeUndefined();
     const ws = workspace();
     writeFileSync(join(ws.root, "a.svg"), svgOfSize(500, 500));
-    expect(await ws.run(["a.svg", "--out", "a.png"], { width: 500, height: 500 }, { BRUNOSOUZAS_CHROME: "/nowhere/chrome" })).toBe(1);
+    expect(await ws.run(["a.svg", "--out", "a.png"], { width: 500, height: 500 }, { SIGNWRIGHT_CHROME: "/nowhere/chrome" })).toBe(1);
     expect(ws.err).toEqual([NO_BROWSER]);
-    expect(NO_BROWSER).toBe("npm run png needs Google Chrome or Chromium: set BRUNOSOUZAS_CHROME to its executable");
+    expect(NO_BROWSER).toBe("npm run png needs Google Chrome or Chromium: set SIGNWRIGHT_CHROME to its executable");
     expect(ws.calls).toEqual([]);
     expect(readdirSync(ws.root)).toEqual(["a.svg"]);
   });

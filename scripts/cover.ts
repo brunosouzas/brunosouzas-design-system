@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // `npm run cover -- <spec.json> --out <file.svg> [--lang <code>]`, installed as the bin
-// `brunosouzas-cover` (spec cover-cli; design §6):
+// `signwright-cover` (spec cover-cli; design §6):
 // builds one blog cover from a cover spec kept with its article in the vault.
 //
 // Why: covers were drawn by hand and drifted; a spec plus the shared pieces
