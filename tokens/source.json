@@ -400,6 +400,18 @@
         "$type": "color",
         "$description": "Fill mixed 12% toward black (card 299)."
       }
+    },
+    "neutralDark": {
+      "fill": {
+        "$value": "#121110",
+        "$type": "color",
+        "$description": "A dark ground with no track, for a banner only: brand.dark.bg (ADR 0013)."
+      },
+      "ring": {
+        "$value": "#1D1C1A",
+        "$type": "color",
+        "$description": "brand.dark.cardBg."
+      }
     }
   },
   "surface": {
@@ -915,6 +927,11 @@
         "$value": "#3B5BDB",
         "$type": "color",
         "$description": "stackledger's product accent, drawn only where a spec names it; 4.5:1 or more on site.light.body and site.light.light (ADR 0006, amended for card 303)."
+      },
+      "tenavuAccent": {
+        "$value": "#0B6E75",
+        "$type": "color",
+        "$description": "tenavu's product accent, drawn only where a call or a spec names its product; 4.5:1 or more on site.light.body and site.light.light (ADR 0013)."
       }
     },
     "dark": {
@@ -984,6 +1001,10 @@
       },
       "stackledgerAccent": {
         "$value": "#7D8CFF",
+        "$type": "color"
+      },
+      "tenavuAccent": {
+        "$value": "#55C2C9",
         "$type": "color"
       }
     }

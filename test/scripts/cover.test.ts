@@ -218,10 +218,10 @@ describe("Cover spec format", () => {
     const ws = workspace();
     ws.write("cover.json", { ...minimal(), background: "peach" });
     expect(await ws.run("cover.json", "--out", "cover.svg")).toBe(1);
-    expect(ws.err[0]).toBe('background: expected one of aiLilac, aiSky, deliveryMint, deliveryOlive, integrationClay, integrationSand, neutral, personalRose, trackAi, trackDelivery, trackIntegration, trackPersonal, found "peach"');
+    expect(ws.err[0]).toBe('background: expected one of aiLilac, aiSky, deliveryMint, deliveryOlive, integrationClay, integrationSand, neutral, neutralDark, personalRose, trackAi, trackDelivery, trackIntegration, trackPersonal, found "peach"');
     ws.write("banner.json", banner({ background: "navy" }));
     expect(await ws.run("banner.json", "--out", "banner.svg")).toBe(1);
-    expect(ws.err).toContain('background: expected one of aiLilac, aiSky, deliveryMint, deliveryOlive, integrationClay, integrationSand, neutral, personalRose, trackAi, trackDelivery, trackIntegration, trackPersonal, found "navy"');
+    expect(ws.err).toContain('background: expected one of aiLilac, aiSky, deliveryMint, deliveryOlive, integrationClay, integrationSand, neutral, neutralDark, personalRose, trackAi, trackDelivery, trackIntegration, trackPersonal, found "navy"');
     expect(readdirSync(ws.root).sort()).toEqual(["banner.json", "cover.json"]);
   });
 
@@ -236,7 +236,7 @@ describe("Cover spec format", () => {
   test("Unknown background and piece", async () => {
     const lines = await problems({ ...minimal(), background: "pink", pieces: [{ piece: "rocket" }] });
     expect(lines).toHaveLength(2);
-    expect(lines[0]).toBe('background: expected one of aiLilac, aiSky, deliveryMint, deliveryOlive, integrationClay, integrationSand, neutral, personalRose, trackAi, trackDelivery, trackIntegration, trackPersonal, found "pink"');
+    expect(lines[0]).toBe('background: expected one of aiLilac, aiSky, deliveryMint, deliveryOlive, integrationClay, integrationSand, neutral, neutralDark, personalRose, trackAi, trackDelivery, trackIntegration, trackPersonal, found "pink"');
     expect(lines[1]).toMatch(/^pieces\[0\]\.piece: unknown piece "rocket" \(expected one of pill, rings, sheet, .*, eipIcon, lineBadge, .*, ledgerMark, renewalRing, suggestedHalo, licenceMark, zone, uiIcon, linkIcon, diagramBox, decisionNode, storeNode, queueNode, exchangeNode, taggedContainer, lifeline, phaseBand, altFrame, edgeLabel, stateStart, emote, mira, visor, drone, kiu, sinal, bankObject, symbol, brandNotationIcon, categoryIcon, headline, questionToken, balao, chaves, keyboard\)$/);
     expect(lines[1].split("expected one of ")[1].replace(/\)$/, "").split(", ")).toHaveLength(67);
   });
@@ -465,8 +465,8 @@ const ringRadii = (svg: string): number[] => {
 
 describe("Banner format", () => {
   test("Unknown format", async () => {
-    expect(await problems({ ...minimal(), format: "poster" })).toEqual(["format: expected one of cover, banner, diagram, icon, favicon, linkedin-card, og, avatar, linkedin-banner"]);
-    expect(await problems({ ...minimal(), format: 1 })).toEqual(["format: expected one of cover, banner, diagram, icon, favicon, linkedin-card, og, avatar, linkedin-banner"]);
+    expect(await problems({ ...minimal(), format: "poster" })).toEqual(["format: expected one of cover, banner, diagram, icon, favicon, linkedin-card, og, avatar, linkedin-banner, social"]);
+    expect(await problems({ ...minimal(), format: 1 })).toEqual(["format: expected one of cover, banner, diagram, icon, favicon, linkedin-card, og, avatar, linkedin-banner, social"]);
     const ws = workspace();
     ws.write("spec.json", { ...minimal(), format: "poster" });
     expect(await ws.run("spec.json", "--out", "cover.svg")).toBe(1);

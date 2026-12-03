@@ -58,5 +58,10 @@
     "fill": "#F6F3EC",
     "ring": "#D8D6D0",
     "source": "card 299, brand.light.bg (no track)"
+  },
+  "neutralDark": {
+    "fill": "#121110",
+    "ring": "#1D1C1A",
+    "source": "SW-282, brand.dark.bg ringed in brand.dark.cardBg (dark README banner)"
   }
 }

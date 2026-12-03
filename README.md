@@ -248,7 +248,7 @@ A cover is a JSON spec kept with its article, outside this repository: drafts ar
 }
 ```
 
-- `background` names one pair in `coverBackground` (a background and its ring colour). Since 0.7.0 the pairs are track families (ADR 0006, amended 2026-11-06): each track has a default `track<Name>` and named tones `<track><Tone>`, and each article picks one tone of its track, so a series varies and the track stays recognisable; `neutral` (the brand background) is for a cover with no track. These twelve are the only pairs. Which cover takes which tone is the `illustration` skill's rule, not the package's.
+- `background` names one pair in `coverBackground` (a background and its ring colour). Since 0.7.0 the pairs are track families (ADR 0006, amended 2026-11-06): each track has a default `track<Name>` and named tones `<track><Tone>`, and each article picks one tone of its track, so a series varies and the track stays recognisable; `neutral` (the brand background) is for a cover with no track. `neutralDark` (`brand.dark.bg`, since 0.20.0) is for a dark banner only, without `signature`. These thirteen are the only pairs. Which cover takes which tone is the `illustration` skill's rule, not the package's.
 
   | Track | Name | Tone | Fill | Ring |
   |---|---|---|---|---|
@@ -281,16 +281,17 @@ The banner is one image that scales down as a whole. Words in it become small on
 
 ### Signature lockup
 
-A cover, banner, LinkedIn card or og spec takes an optional `"signature": true`: Mira (scale 0.25) and the symbol, anchored to the frame's bottom-right corner by `cover.signatureMargin` from both edges. Omit it and nothing is added. A diagram, favicon, avatar, icon or `linkedin-banner` spec refuses the key (an icon accepted it and drew nothing before 0.7.0; on a LinkedIn banner the profile's own photo and name sign the page, and the lockup would show about 12 pt tall on a phone).
+A cover, banner, LinkedIn card, og or social spec takes an optional `"signature": true`: Mira (scale 0.25) and the symbol, anchored to the frame's bottom-right corner by `cover.signatureMargin` from both edges. Omit it and nothing is added. A diagram, favicon, avatar, icon or `linkedin-banner` spec refuses the key (an icon accepted it and drew nothing before 0.7.0; on a LinkedIn banner the profile's own photo and name sign the page, and the lockup would show about 12 pt tall on a phone).
 
 ### Social and platform formats
 
-Five more formats hold the symbol or a reduced cover frame, fixed size, no `height`:
+Six more formats hold a mark or a cover frame, fixed size, no `height`:
 
 - `"format": "linkedin-card"` — 1080x1080, cover frame conventions (`background`, `rings`, `pieces`, `custom`, `signature`). The "new piece" announcement card.
 - `"format": "og"` — 1200x630, cover frame conventions. The site's generic social-preview image (not an article's own cover, which already serves as its og:image).
-- `"format": "favicon"` — 32x32, no `pieces`: the symbol drawn twice, a light-theme group and a dark-theme group switched by a `prefers-color-scheme` media query. This command writes the SVG only; a favicon PNG set (16/32/48/180/192/512) is the consuming site's own build step.
-- `"format": "avatar"` — 500x500, no `pieces` or `rings`: the symbol filling the frame on an accent-coloured ground (`brand.light.accentText`), or, with an optional `"background"` naming a cover background, on that pair's fill. One static image (GitHub profile, a GitHub App's logo), not theme-switching. Without `background` the image is byte-identical to 0.9.1's. The release App's icon is `{ "id": "release-app", "format": "avatar", "background": "neutral", … }`, the symbol on the cream ground; `npm run png` makes its PNG.
+- `"format": "social"` — 1280x640, the og frame at the size GitHub recommends for a repository's social preview.
+- `"format": "favicon"` — 32x32, no `pieces`: the symbol drawn twice, a light-theme group and a dark-theme group switched by a `prefers-color-scheme` media query. This command writes the SVG only; a favicon PNG set (16/32/48/180/192/512) is the consuming site's own build step. With `"brand": "tenavu"` or `"stackledger"` it is the product's mark on its cream tile, the same in both themes (see [The brand family](#the-brand-family)).
+- `"format": "avatar"` — 500x500, no `pieces` or `rings`: the symbol filling the frame on an accent-coloured ground (`brand.light.accentText`), or, with an optional `"background"` naming a cover background, on that pair's fill. One static image (GitHub profile, a GitHub App's logo), not theme-switching. Without `background` the image is byte-identical to 0.9.1's. The release App's icon is `{ "id": "release-app", "format": "avatar", "background": "neutral", … }`, the symbol on the cream ground; `npm run png` makes its PNG. With a product `"brand"` it is the product's mark on the cream tile, with no `background`; tenavu also takes `"sign"`.
 - `"format": "linkedin-banner"` — 1584x396, a LinkedIn profile background; see the next section.
 
 ### LinkedIn banner
@@ -329,6 +330,10 @@ npx --yes --package @brunosouzas/signwright@<version> signwright-cover design/<t
 - **Text tables.** `"text": { "pt": { "open": ["taxa de falha", "> limite"] }, "en": { ... } }` holds one table per language with the same keys; any string `"@open"` elsewhere in the spec (pieces, `title`, `description`, even `id`) is replaced by that key's value for the language passed with `--lang <code>`. Every language must define every key, and the ids in the output gain the language (`<id>-pt`). Without `text`, strings are drawn as written, so `"@home"` stays a label.
 - Like a cover, a diagram or icon is a standalone image: `uiIcon` `colour: "currentColor"` is refused in every format.
 
+### The brand family
+
+The marks under brunosouzas are one family ([ADR 0013](docs/adr/0013-one-brand-family.md)): the product's lowercase initial in its own colour, built like the parent `b`, and the parent's moon. `symbol({ x, y, brand })` draws `brunosouzas` (the default), `tenavu` or `stackledger` in a 32-unit box; `brand: "tenavu"` takes a `sign` (`log`, `errors`, `audit`, `contract`) for a product of tenavu. The tile is cream (`brand.light.bg`). At 16 px use the favicon, which takes no sign. The signs reach the tile's corner, so where a platform crops a circle (a GitHub App's logo) use the mark without one. A tenavu avatar for GitHub is `{ "id": "tenavu", "title": "tenavu", "description": "tenavu's mark: a t with a moon.", "format": "avatar", "brand": "tenavu" }`.
+
 ### Titles
 
 `headline({ x, y, lines, size, anchor, surface })` writes a title of one to four `lines` in Source Serif 4 Bold (`font.serif`), the first baseline at (`x`, `y`), the next ones 1.1 × `size` lower; `size` is an integer from 24 to 160 (default 64), `anchor` is `start` (default), `middle` or `end`, and the colour is `brand.<surface>.text`. It draws only words (`text`), so a cover, banner, LinkedIn card, og or diagram spec writes it outside the outlined group, and the written image embeds the serif subset. With `text` tables, `"lines": "@slogan"` takes a line array per language. `test/fixtures/covers/og-headline.json` is brunosouzas.com's default share image.
@@ -340,7 +345,7 @@ Add it to `src/pieces/library.ts` (or `src/pieces/metro.ts` for a map or diagram
 ### UI and link icons
 
 - `uiIcon({ name, x, y, size, colour })` draws one of seven glyphs of the sites' chrome in a 24-unit box and one token colour: `sun`, `moon`, `zoomIn`, `zoomOut`, `reset`, `calendar`, `download` (data in `UI_ICONS`). `colour: "currentColor"` makes the icon follow its element's text colour (a button that inverts on hover, say); it only works when the SVG is inline in the page, since an `<img>` does not inherit the page's colour, and a cover spec refuses it.
-- `linkIcon({ icon, x, y, size, surface })` draws a link sticker in a 46-unit box, a white face with its outline and no frame (on dark the outline takes `surface.dark.muted`): `github`, `linkedin`, `email`, `website`, `stackledger` and `brunosouzas` (data in `LINK_ICONS`, names in `LINK_ICON_NAMES`). `stackledger` is the product's mark on the white face: `ledgerMark`'s bent line in `illustration.accent` through its two white stations with ink outlines, the face being the page, so one outline. `brunosouzas` is the brand symbol, the b with the moon of the favicon and the avatar (`symbol`'s own shapes, at 0.875 and centred on the face), in the light symbol's colours on both surfaces; title `brunosouzas.com`. Use it for every link to brunosouzas.com, so the link needs no words; `website` stays the generic globe for any other site. Every link icon is its own piece and its own file (an icon spec with one `linkIcon` writes it alone); the package has no combined icon or row, so a consumer lays out the separate icons itself. The GitHub mark is from [Font Awesome](https://fontawesome.com/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- `linkIcon({ icon, x, y, size, surface })` draws a link sticker in a 46-unit box, a white face with its outline and no frame (on dark the outline takes `surface.dark.muted`): `github`, `linkedin`, `email`, `website`, `stackledger`, `brunosouzas` and `tenavu` (data in `LINK_ICONS`, names in `LINK_ICON_NAMES`). `stackledger` and `tenavu` are the products' family marks, the initial with the moon, on both surfaces in their light colours. `brunosouzas` is the brand symbol, the b with the moon of the favicon and the avatar (`symbol`'s own shapes, at 0.875 and centred on the face), in the light symbol's colours on both surfaces; title `brunosouzas.com`. Use it for every link to brunosouzas.com, so the link needs no words; `website` stays the generic globe for any other site. Every link icon is its own piece and its own file (an icon spec with one `linkIcon` writes it alone); the package has no combined icon or row, so a consumer lays out the separate icons itself. The GitHub mark is from [Font Awesome](https://fontawesome.com/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - `categoryIcon({ category, x, y, scale })` draws the site's category badge in a 42-unit box: a disc in the default tone of the category's track (`coverBackground.<track>.fill`, ringed in its `.ring`) with a glyph on it, the same on light and dark pages. `integration` (`trackIntegration`, the notation's `pointToPointChannel`), `delivery` (`trackDelivery`, `gateToProduction`), `aiEngineering` (`trackAi`, `contextWindow`), `personalTools` (`trackPersonal`, its own wrench and screwdriver), and the projects page's `mulesoft` (`trackIntegration`, its own systems joined by an API) and `contributions` (`trackDelivery`, its own pull request); names in `CATEGORY_ICON_NAMES`. At `scale` 4 it is the 168-pixel badge the site shows.
 - None holds a link, a style, a script or a URL, so a consumer can write one with `toSvg` inside its own `<svg xmlns=…>` and ship it as a static file.
 
@@ -352,6 +357,20 @@ const github = toSvg(el("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "
 ### EIP icons
 
 `src/pieces/eip-icons.ts` holds 27 Enterprise Integration Patterns icons as data. They are redrawn from the icons by Gregor Hohpe and Bobby Woolf ([enterpriseintegrationpatterns.com](https://www.enterpriseintegrationpatterns.com/)), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); each icon keeps that credit in its description. Like every other piece, they draw no hard offset shadow (ADR 0009): the 46 ink copies the published notation drew under its faces were removed in change `flat-eip-icons-and-empty-queue`, so `eipIcon`, `nameTag` and any cover or scene that draws an icon look flat from the next release. The tests in `test/pieces/eip-icons.test.ts` and "Every cover piece is flat" in `test/pieces/node.test.ts` apply the rule in `test/pieces/eip-shadows.ts` and find any such copy again.
+
+## Upgrading to 0.20.0
+
+0.20.0 (SW-282, change `brand-family-marks`) adds the brand family ([ADR 0013](docs/adr/0013-one-brand-family.md)). The parent `b` is unchanged byte for byte; one published drawing changes, `linkIcon` `stackledger`.
+
+| New or changed | What it does |
+|---|---|
+| `symbol` `brand`, `sign` | the product marks `tenavu` and `stackledger`, and tenavu's product signs |
+| `favicon`, `avatar` `brand` (`avatar` also `sign`) | a product's mark on its cream tile |
+| `social` format | 1280x640, a repository's social preview |
+| `neutralDark` background | a dark banner |
+| `brand.<theme>.tenavuAccent` | `#0B6E75`, `#55C2C9`; a check of the exact list of brand roles or of cover backgrounds must add the new names |
+| `linkIcon` `tenavu` | new; `LINK_ICON_NAMES` ends with it |
+| `linkIcon` `stackledger` | now the family `s` with the moon, with a new description; `ledgerMark` is unchanged |
 
 ## Upgrading to 0.19.0
 

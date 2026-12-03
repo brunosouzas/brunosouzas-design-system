@@ -36,7 +36,7 @@ const driftedPairs = (source: Source): string[] => {
 const orphanTones = (names: string[]): string[] => {
   const families = new Set(names.filter((name) => /^track[A-Z][A-Za-z]*$/.test(name)).map((name) => name.slice(5, 6).toLowerCase() + name.slice(6)));
   return names
-    .filter((name) => name !== "neutral" && !/^track[A-Z]/.test(name))
+    .filter((name) => name !== "neutral" && name !== "neutralDark" && !/^track[A-Z]/.test(name))
     .filter((name) => {
       const match = /^([a-z]+)[A-Z][A-Za-z]*$/.exec(name);
       return !match || !families.has(match[1]);
@@ -176,6 +176,7 @@ describe("Measured cover backgrounds", () => {
       "integrationClay",
       "integrationSand",
       "neutral",
+      "neutralDark",
       "personalRose",
       "trackAi",
       "trackDelivery",
@@ -187,6 +188,7 @@ describe("Measured cover backgrounds", () => {
     expect(tokens.coverBackground.deliveryMint).toEqual({ fill: "#A9DCD6", ring: "#88C4BD" });
     expect(tokens.coverBackground.trackPersonal).toEqual({ fill: "#F4DD8E", ring: "#DDC46C" });
     expect(tokens.coverBackground.neutral).toEqual({ fill: "#F6F3EC", ring: "#D8D6D0" });
+    expect(tokens.coverBackground.neutralDark).toEqual({ fill: tokens.brand.dark.bg, ring: tokens.brand.dark.cardBg });
   });
 
   test("Neutral background equals the brand background", () => {

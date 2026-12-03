@@ -25,6 +25,7 @@ export const tokens = {
       "onAccent": "#121110",
       "stackledgerAccent": "#7D8CFF",
       "success": "#5BBF86",
+      "tenavuAccent": "#55C2C9",
       "text": "#F1EEE8",
       "textMuted": "#ADA79D",
       "trackAi": "#1B1F28",
@@ -44,6 +45,7 @@ export const tokens = {
       "onAccent": "#FFFFFF",
       "stackledgerAccent": "#3B5BDB",
       "success": "#2B7A4B",
+      "tenavuAccent": "#0B6E75",
       "text": "#121212",
       "textMuted": "#5C5852",
       "trackAi": "#C5CDF2",
@@ -115,6 +117,10 @@ export const tokens = {
     "neutral": {
       "fill": "#F6F3EC",
       "ring": "#D8D6D0"
+    },
+    "neutralDark": {
+      "fill": "#121110",
+      "ring": "#1D1C1A"
     },
     "personalRose": {
       "fill": "#F5C9DA",

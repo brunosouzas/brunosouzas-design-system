@@ -114,6 +114,8 @@ describe("Brand colour roles", () => {
     const css = readFileSync(new URL("../../tokens/generated/tokens.css", import.meta.url), "utf8");
     expect(css).toContain("  --ds-brand-light-stackledger-accent: #3B5BDB;\n");
     expect(css).toContain("  --ds-brand-dark-stackledger-accent: #7D8CFF;\n");
+    expect(css).toContain("  --ds-brand-dark-tenavu-accent: #55C2C9;\n");
+    expect(css).toContain("  --ds-brand-light-tenavu-accent: #0B6E75;\n");
   });
 });
 
@@ -169,8 +171,10 @@ const siteContrastBelow = (source: SourceTree, floor: number): string[] =>
 const productAccentContrastBelow = (source: SourceTree, floor: number): string[] =>
   ["light", "dark"].flatMap((theme) =>
     ["body", "light"].flatMap((bg) => {
-      const ratio = contrast(valueAt(source, "brand", theme, "stackledgerAccent"), valueAt(source, "site", theme, bg));
-      return ratio < floor ? [`brand.${theme}.stackledgerAccent on site.${theme}.${bg} at ${ratio.toFixed(2)}`] : [];
+      return ["stackledgerAccent", "tenavuAccent"].flatMap((accent) => {
+        const ratio = contrast(valueAt(source, "brand", theme, accent), valueAt(source, "site", theme, bg));
+        return ratio < floor ? [`brand.${theme}.${accent} on site.${theme}.${bg} at ${ratio.toFixed(2)}`] : [];
+      });
     }),
   );
 
@@ -230,8 +234,8 @@ describe("Product accent contrast", () => {
 
   test("A missing accent value", () => {
     const source = repoSource();
-    delete (source.brand.dark as Record<string, unknown>).stackledgerAccent;
-    expect(() => productAccentContrastBelow(source, 4.5)).toThrow(/brand\.dark\.stackledgerAccent: expected a #RRGGBB colour/);
+    delete (source.brand.dark as Record<string, unknown>).tenavuAccent;
+    expect(() => productAccentContrastBelow(source, 4.5)).toThrow(/brand\.dark\.tenavuAccent: expected a #RRGGBB colour/);
   });
 });
 

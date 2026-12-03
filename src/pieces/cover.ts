@@ -15,18 +15,18 @@ import { EIP_ICON_HEIGHT, EIP_ICON_WIDTH, EIP_ICONS } from "./eip-icons.ts";
 import { CATEGORY_ICON_SIZE } from "./category-icon.ts";
 import { LINK_ICON_SIZE } from "./link-icons.ts";
 import { mira } from "./brand-cast.ts";
-import { symbol } from "./symbol.ts";
+import { BRANDS, SIGNS, symbol, type Brand, type ProductBrand, type Sign } from "./symbol.ts";
 import { el, g, r2, type SvgNode, type SvgTag } from "./node.ts";
 import { UI_ICON_SIZE } from "./ui-icons.ts";
 import { COLOUR_TOKENS, CURRENT_COLOUR, checkParams, isColourLiteral, MAX_SIZE, PATH_DATA, type Problem } from "./params.ts";
 
 export const SAFE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const TOP_LEVEL = ["id", "title", "description", "format", "background", "rings", "pieces", "custom", "customAt", "height", "text", "signature"] as const;
+const TOP_LEVEL = ["id", "title", "description", "format", "background", "rings", "pieces", "custom", "customAt", "height", "text", "signature", "brand", "sign"] as const;
 /** Cover (800x420, the default), banner (1200x420, rounded corners), body diagram (560 laid out, 800 shown),
- * icon, favicon (the symbol, both themes), linkedin-card (1080x1080), avatar (500x500, the symbol only) or
- * linkedin-banner (1584x396, a profile background): spec cover-cli, "Banner output", "Diagram output",
+ * icon, favicon (the symbol, both themes, or a product's tile), linkedin-card (1080x1080), avatar (500x500, a mark only),
+ * linkedin-banner (1584x396, a profile background) or social (1280x640, a repository's social preview): spec cover-cli, "Banner output", "Diagram output",
  * "Icon output", "New icon formats", "LinkedIn banner output". */
-export const FORMATS = ["cover", "banner", "diagram", "icon", "favicon", "linkedin-card", "og", "avatar", "linkedin-banner"] as const;
+export const FORMATS = ["cover", "banner", "diagram", "icon", "favicon", "linkedin-card", "og", "avatar", "linkedin-banner", "social"] as const;
 export type CoverFormat = (typeof FORMATS)[number];
 /** Fixed frame sizes of the platform-shaped formats (not style, so not tokens — like EIP_ICON_WIDTH). */
 export const FAVICON_SIZE = 32;
@@ -34,6 +34,13 @@ export const AVATAR_SIZE = 500;
 export const LINKEDIN_CARD_SIZE = 1080;
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
+/** GitHub's recommended repository social preview (2:1). */
+export const SOCIAL_WIDTH = 1280;
+export const SOCIAL_HEIGHT = 640;
+/** A product's tile (favicon, avatar): the symbol's box at (3, 3) of a 38-unit square (change brand-family-marks, design §3). */
+const TILE = 38;
+const TILE_INSET = 3;
+const TILE_RADIUS = 7;
 /** LinkedIn's recommended upload for a personal profile background (4:1). */
 export const LINKEDIN_BANNER_WIDTH = 1584;
 export const LINKEDIN_BANNER_HEIGHT = 396;
@@ -84,7 +91,7 @@ type Framed = SpecCommon & {
 };
 /** A cover spec, by format (spec cover-cli, "Cover spec format" and each format's keys). */
 export type CoverSpec =
-  | (Framed & { format?: "cover" | "banner" | "linkedin-card" | "og"; background: string; height?: never })
+  | (Framed & { format?: "cover" | "banner" | "linkedin-card" | "og" | "social"; background: string; height?: never })
   | (Omit<Framed, "signature"> & { format: "linkedin-banner"; background: string; height?: never; signature?: never })
   | (Framed & { format: "diagram"; /** Layout units. */ height: number; background?: never })
   | (SpecCommon & {
@@ -101,6 +108,8 @@ export type CoverSpec =
     })
   | (Omit<SpecCommon, "pieces"> & {
       format: "favicon";
+      /** A product brand draws its cream tile; none or `brunosouzas`, the parent symbol (spec cover-cli, "Brand on favicon and avatar"). */
+      brand?: Brand;
       pieces?: never[];
       title?: string;
       description?: string;
@@ -113,6 +122,9 @@ export type CoverSpec =
     })
   | (Omit<SpecCommon, "pieces"> & {
       format: "avatar";
+      brand?: Brand;
+      /** A tenavu product's sign. */
+      sign?: Sign;
       pieces?: never[];
       title?: string;
       description?: string;
@@ -365,6 +377,24 @@ const checkRings = (spec: Record<string, unknown>, out: Problem[]): void => {
 const NOT_FOR_ICONS = "not used by the icon format";
 const EIP_TEXT = "comes from the EIP icon, with its CC BY 4.0 credit";
 
+const DARK_GROUND = "neutralDark";
+const DARK_ONLY_BANNER = "neutralDark is only for a banner";
+const isProduct = (brand: unknown): brand is ProductBrand => brand !== "brunosouzas" && (BRANDS as readonly unknown[]).includes(brand);
+
+/** `brand` and `sign` (spec cover-cli, "Brand on favicon and avatar", "Product sign on an avatar"): where a format
+ * refuses a key, that is its only problem. */
+const checkBrand = (spec: Record<string, unknown>, format: CoverFormat, out: Problem[]): void => {
+  const oneOf = (values: readonly string[], found: unknown) => `expected one of ${values.join(", ")}, found ${describe(found)}`;
+  if (spec.brand !== undefined) {
+    if (format !== "favicon" && format !== "avatar") out.push({ path: "brand", message: `not used by the ${format} format` });
+    else if (!(BRANDS as readonly unknown[]).includes(spec.brand)) out.push({ path: "brand", message: oneOf(BRANDS, spec.brand) });
+  }
+  if (spec.sign === undefined) return;
+  if (format !== "avatar") out.push({ path: "sign", message: `not used by the ${format} format` });
+  else if (spec.brand !== "tenavu") out.push({ path: "sign", message: "only the tenavu mark takes a sign" });
+  else if (!(SIGNS as readonly unknown[]).includes(spec.sign)) out.push({ path: "sign", message: oneOf(SIGNS, spec.sign) });
+};
+
 /** Every problem of a resolved spec (no text references left to resolve). */
 const validateResolved = (spec: Record<string, unknown>): { problems: Problem[]; blocked: string[] } => {
   const out: Problem[] = [];
@@ -388,6 +418,8 @@ const validateResolved = (spec: Record<string, unknown>): { problems: Problem[];
     } else if (typeof spec[key] !== "string" || spec[key].trim() === "") out.push({ path: key, message: "expected a non-empty string" });
   }
 
+  checkBrand(spec, format, out);
+
   if (format === "icon") {
     // signature too since 0.7.0 (0.6.x accepted it and drew nothing).
     for (const key of ["background", "rings", "custom", "customAt", "height", "signature"]) if (spec[key] !== undefined) out.push({ path: key, message: NOT_FOR_ICONS });
@@ -398,8 +430,12 @@ const validateResolved = (spec: Record<string, unknown>): { problems: Problem[];
     for (const key of refused) {
       if (spec[key] !== undefined) out.push({ path: key, message: `not used by the ${format} format` });
     }
-    if (format === "avatar" && spec.background !== undefined && (typeof spec.background !== "string" || !backgroundNames().includes(spec.background))) {
-      out.push({ path: "background", message: `expected one of ${backgroundNames().join(", ")}, found ${describe(spec.background)}` });
+    if (format === "avatar" && spec.background !== undefined) {
+      if (isProduct(spec.brand)) out.push({ path: "background", message: "a product's tile is always cream" });
+      else if (spec.background === DARK_GROUND) out.push({ path: "background", message: DARK_ONLY_BANNER });
+      else if (typeof spec.background !== "string" || !backgroundNames().includes(spec.background)) {
+        out.push({ path: "background", message: `expected one of ${backgroundNames().join(", ")}, found ${describe(spec.background)}` });
+      }
     }
     for (const key of ["background", "rings", "custom"]) if (spec[key] !== undefined && refused.includes(key)) blocked.push(key);
   } else {
@@ -411,11 +447,13 @@ const validateResolved = (spec: Record<string, unknown>): { problems: Problem[];
     } else {
       if (typeof spec.background !== "string" || !backgroundNames().includes(spec.background)) {
         out.push({ path: "background", message: `expected one of ${backgroundNames().join(", ")}, found ${describe(spec.background)}` });
-      }
+      } else if (spec.background === DARK_GROUND && format !== "banner") out.push({ path: "background", message: DARK_ONLY_BANNER });
       if (spec.height !== undefined) out.push({ path: "height", message: "only a diagram takes a height" });
       // The photo and the name sign a LinkedIn profile already; a 44-unit lockup would show about 12 pt on a phone.
       if (format === "linkedin-banner" && spec.signature !== undefined) out.push({ path: "signature", message: "not used by the linkedin-banner format" });
       else if (spec.signature !== undefined && typeof spec.signature !== "boolean") out.push({ path: "signature", message: "expected true or false" });
+      // The lockup draws the light symbol and Mira: ink on a dark ground.
+      else if (spec.signature === true && format === "banner" && spec.background === DARK_GROUND) out.push({ path: "signature", message: "not drawn on neutralDark" });
     }
     checkRings(spec, out);
     if (!isPlainObject(spec.rings) && spec.rings !== undefined) blocked.push("rings");
@@ -641,9 +679,24 @@ const signatureGroup = (width: number, height: number): SvgNode => {
   );
 };
 
+/** A product's tile behind its mark, on the light surface, cream in both themes. */
+const productMark = (brand: ProductBrand, sign?: Sign): readonly SvgNode[] => symbol({ x: TILE_INSET, y: TILE_INSET, brand, sign }).body;
+
 /** A favicon (spec cover-cli, "New icon formats"): the symbol, both themes, switched by `prefers-color-scheme`. */
 const faviconTree = (spec: Extract<CoverSpec, { format: "favicon" }>): SvgNode => {
   const size = FAVICON_SIZE;
+  if (isProduct(spec.brand)) {
+    return root(
+      spec.id,
+      size,
+      size,
+      `0 0 ${TILE} ${TILE}`,
+      el("title", { id: `${spec.id}-title` }, spec.title),
+      el("desc", { id: `${spec.id}-desc` }, spec.description),
+      el("rect", { width: TILE, height: TILE, rx: TILE_RADIUS, fill: tokens.brand.light.bg }),
+      ...productMark(spec.brand),
+    );
+  }
   return root(
     spec.id,
     size,
@@ -661,7 +714,9 @@ const faviconTree = (spec: Extract<CoverSpec, { format: "favicon" }>): SvgNode =
  * `brand.light.accentText` or on the `background` pair's fill. Without `background` the tree is 0.9.1's. */
 const avatarTree = (spec: Extract<CoverSpec, { format: "avatar" }>): SvgNode => {
   const size = AVATAR_SIZE;
-  const scale = size / 32;
+  const product = isProduct(spec.brand) ? spec.brand : undefined;
+  const scale = size / (product ? TILE : 32);
+  const fill = product ? tokens.brand.light.bg : spec.background === undefined ? tokens.brand.light.accentText : tokens.coverBackground[spec.background as keyof typeof tokens.coverBackground].fill;
   return root(
     spec.id,
     size,
@@ -669,8 +724,8 @@ const avatarTree = (spec: Extract<CoverSpec, { format: "avatar" }>): SvgNode => 
     `0 0 ${size} ${size}`,
     el("title", { id: `${spec.id}-title` }, spec.title),
     el("desc", { id: `${spec.id}-desc` }, spec.description),
-    el("rect", { width: size, height: size, fill: spec.background === undefined ? tokens.brand.light.accentText : tokens.coverBackground[spec.background as keyof typeof tokens.coverBackground].fill }),
-    g({ transform: `scale(${scale})` }, ...symbol({ x: 0, y: 0, surface: "light" }).body),
+    el("rect", { width: size, height: size, fill }),
+    g({ transform: `scale(${scale})` }, ...(product ? productMark(product, spec.sign) : symbol({ x: 0, y: 0, surface: "light" }).body)),
   );
 };
 
@@ -685,16 +740,19 @@ export const coverTree = (input: CoverSpec, options: CoverOptions = {}): SvgNode
   const linkedinCard = spec.format === "linkedin-card";
   const og = spec.format === "og";
   const linkedinBanner = spec.format === "linkedin-banner";
+  const social = spec.format === "social";
   const { width, height } = linkedinCard
     ? { width: LINKEDIN_CARD_SIZE, height: LINKEDIN_CARD_SIZE }
     : linkedinBanner
       ? { width: LINKEDIN_BANNER_WIDTH, height: LINKEDIN_BANNER_HEIGHT }
       : og
       ? { width: OG_WIDTH, height: OG_HEIGHT }
+      : social
+      ? { width: SOCIAL_WIDTH, height: SOCIAL_HEIGHT }
       : banner
         ? tokens.banner
         : tokens.cover;
-  // A banner's corners are rounded; a cover, a LinkedIn card, an og image and a LinkedIn banner keep the square frame, attribute for attribute.
+  // A banner's corners are rounded; a cover, a LinkedIn card, an og image, a social image and a LinkedIn banner keep the square frame, attribute for attribute.
   const corner: Record<string, number> = banner ? { rx: tokens.banner.radius } : {};
   const pair = tokens.coverBackground[spec.background as keyof typeof tokens.coverBackground];
   const drawnPieces = spec.pieces.map(draw);

@@ -1,13 +1,12 @@
 // Link icons as data (spec illustration-pieces, "Link icons as data"; design §6
 // of stackledger-map-and-link-pieces): the social stickers of brunosouzas.com
 // (public/images/home/social-*.svg at e29b3dd), with every colour replaced by
-// its token, plus a `website` globe in the same style and `stackledger`, the
-// product's mark (`ledgerMark`'s bent line and two stations, mapped from its
-// 32-unit page onto the 38-unit face, change presence-formats design §8; the
-// face is the page, so the mark keeps one outline), and `brunosouzas`, the
-// brand symbol of the favicon and the avatar (`symbolShapes`, scaled to the
-// other glyphs' size and centred on the face, change brand-link-icon design §1;
-// the site's own icon, where `website` stays the generic one). `linkIcon` draws the
+// its token, plus a `website` globe in the same style and the family marks:
+// `brunosouzas` (the brand symbol of the favicon and the avatar,
+// `symbolShapes`, change brand-link-icon design §1; the site's own icon, where
+// `website` stays the generic one), `stackledger` and `tenavu` (each product's
+// initial with the moon, `productShapes`, change brand-family-marks design §5),
+// all scaled to the other glyphs' size and centred on the face. `linkIcon` draws the
 // face white with its outline and no frame behind it (ADR 0009: no hard shadow,
 // colour only where it means something), then the glyph, at the site's measures
 // (46 box, face 38 at 2, radius 9, outline 2.5). On the dark surface the face's
@@ -24,7 +23,7 @@ import { drawn, el, g, r2, type SvgNode } from "./node.ts";
 import { pos, size } from "./params.ts";
 import { definePiece } from "./piece.ts";
 import { SURFACES, type SurfaceName } from "./metro.ts";
-import { symbolShapes } from "./symbol.ts";
+import { productShapes, symbolShapes } from "./symbol.ts";
 
 const C = tokens.color;
 const INK = C.ink;
@@ -84,15 +83,10 @@ export const LINK_ICONS: readonly LinkIcon[] = [
   {
     name: "stackledger",
     title: "stackledger",
-    description: "stackledger icon: the product's mark, a bent line through two stations.",
+    description: "stackledger icon: the product's mark, an s with the family's moon.",
     face: "color.white",
-    // ledgerMark's content at x 1.1875, then +2. The line's width is the mark's 4.5 scaled (5.34, rounded); the big
-    // station takes the family's outline (2.5) and the small one keeps the mark's ratio (1.6 / 2 x 2.5).
-    glyph: [
-      el("path", { d: "M10.3 29.3 L18.6 21 L31.7 21", fill: "none", stroke: tokens.illustration.accent, "stroke-width": 5.3, "stroke-linecap": "round", "stroke-linejoin": "round" }),
-      el("circle", { cx: 18.6, cy: 21, r: 4.75, fill: C.white, stroke: INK, "stroke-width": 2.5 }),
-      el("circle", { cx: 31.7, cy: 21, r: 3.1, fill: C.white, stroke: INK, "stroke-width": 2 }),
-    ],
+    // The family mark, its content box centred on the face; the face is white on both surfaces, so the light colours stay.
+    glyph: [g({ transform: "translate(5.16 5.12) scale(0.875)" }, ...productShapes("stackledger", "light"))],
   },
   {
     name: "brunosouzas",
@@ -102,6 +96,13 @@ export const LINK_ICONS: readonly LinkIcon[] = [
     // The symbol's 32-unit box at 0.875, its content box (x 5 to 30.3, y 3 to 30.1) centred on the face's (21, 21).
     // The face is white on both surfaces, so the glyph keeps the light symbol's colours on both.
     glyph: [g({ transform: "translate(5.56 6.52) scale(0.875)" }, ...symbolShapes(tokens.brand.light.text, tokens.brand.light.accent))],
+  },
+  {
+    name: "tenavu",
+    title: "tenavu",
+    description: "tenavu icon: the product's mark, a t with the family's moon.",
+    face: "color.white",
+    glyph: [g({ transform: "translate(5.47 6.52) scale(0.875)" }, ...productShapes("tenavu", "light"))],
   },
 ];
 
