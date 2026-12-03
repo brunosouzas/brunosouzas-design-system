@@ -10,7 +10,8 @@ notation does not replace them (ICO-1).
 - `eipIcon` gains `control-bus`, `file-transfer`, `message-history`, `message-store`, `remote-procedure-invocation`,
   `shared-database` and `wire-tap`: 34 icons. Each is redrawn from the icon enterpriseintegrationpatterns.com
   publishes for the pattern, in the flat style of the others (ADR 0009); `message-history` has no published icon, so
-  it is drawn from the pattern's sketch, as `canonical-data-model` was.
+  it is drawn from the pattern's sketch, as `canonical-data-model` was. The card asks for an icon of each pattern and the book has none for this one, so the
+  owner confirms this drawing from the renders.
 
 ## Capabilities
 
@@ -39,4 +40,4 @@ none
 
 ## Documentation
 
-- `README.md`: the EIP icon count. Vault notes after the merge: the project's `changelog.md`.
+- `README.md`: the EIP icon count, and the two icons drawn from sketches. Vault notes after the merge: the project's `changelog.md`.

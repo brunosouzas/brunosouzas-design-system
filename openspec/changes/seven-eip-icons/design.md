@@ -7,6 +7,8 @@ V top Z` in `illustration.iconLine`, ink 1.75, then the ellipse (cx, top) rx, ry
 `guaranteed-delivery`). "Thick arrow (path, head)" is the channel arrow of the other icons: a group with the path
 stroked ink 5.6 (butt) and the head polygon ink-filled and ink-stroked 3, then a group with the path stroked
 `illustration.iconLine` 2.6 and the head in `iconLine`. Lines are polylines, ink, round caps and joins, no fill.
+Every stroked rect and both groups of a thick arrow take round joins. Polygon points are written with two decimals in
+the code (`22.50,19.50`), as the other icons are; the rows below give the values.
 
 | Icon | Nodes |
 |---|---|

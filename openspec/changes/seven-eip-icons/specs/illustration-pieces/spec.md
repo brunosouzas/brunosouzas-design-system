@@ -5,7 +5,7 @@ The library SHALL hold 34 EIP icons as data, in alphabetical order (name, title,
 
 #### Scenario: The 26 names
 - **WHEN** the test lists the icon names
-- **THEN** they are the 27 names of 0.19.0 and `control-bus`, `file-transfer`, `message-history`, `message-store`, `remote-procedure-invocation`, `shared-database` and `wire-tap`, in alphabetical order from `aggregator` to `wire-tap`, each with a non-empty title and a description that names Gregor Hohpe and Bobby Woolf and CC BY 4.0
+- **THEN** they are, in this order, `aggregator`, `canonical-data-model`, `channel-adapter`, `claim-check`, `competing-consumers`, `content-based-router`, `content-enricher`, `content-filter`, `control-bus`, `correlation-identifier`, `dead-letter-channel`, `event-driven-consumer`, `file-transfer`, `guaranteed-delivery`, `idempotent-receiver`, `invalid-message-channel`, `message-expiration`, `message-filter`, `message-history`, `message-store`, `message-translator`, `point-to-point-channel`, `polling-consumer`, `process-manager`, `publish-subscribe-channel`, `recipient-list`, `remote-procedure-invocation`, `request-reply`, `return-address`, `scatter-gather`, `shared-database`, `splitter`, `transactional-client`, `wire-tap`, each with a non-empty title and a description that names Gregor Hohpe and Bobby Woolf and CC BY 4.0
 
 #### Scenario: Icon colours
 - **WHEN** the test collects every colour in the icon data
@@ -13,7 +13,7 @@ The library SHALL hold 34 EIP icons as data, in alphabetical order (name, title,
 
 #### Scenario: Unknown icon
 - **WHEN** `eipIcon` is called with `name: "message-bus"`
-- **THEN** it throws a `RangeError` naming `name` and listing that the name is not one of the 34
+- **THEN** it throws a `RangeError` naming `name` and its message listing the 34 names, from `aggregator` to `wire-tap`
 
 #### Scenario: Recipient List geometry
 - **WHEN** `eipIcon({ name: "recipient-list", x: 0, y: 0 })` is called
@@ -21,7 +21,7 @@ The library SHALL hold 34 EIP icons as data, in alphabetical order (name, title,
 
 #### Scenario: Geometry of the seven new icons
 - **WHEN** each of the seven new names is drawn with `eipIcon`
-- **THEN** its nodes are those of its row of `seven-eip-icons` design, in order, and every shape, widened by half its stroke width, lies within x 0 to 64 and y 0 to 40
+- **THEN** its nodes are those of its row of `seven-eip-icons` design, in order, equal in tag, geometry (points, path data, position and size) and in the `fill`, `stroke`, `stroke-width` and line join and cap the design gives, and every shape, widened by half its stroke width, lies within x 0 to 64 and y 0 to 40
 
 #### Scenario: A new icon on a name tag
 - **WHEN** `nameTag` takes `icon: "wire-tap"`
