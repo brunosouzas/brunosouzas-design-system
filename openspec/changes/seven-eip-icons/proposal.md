@@ -34,7 +34,7 @@ none
 - **Limits:** every icon draws in the 64 x 40 box with token colours.
 - **Repetition, concurrency, security, logs:** n/a: static data.
 - **Compatibility:** names are only added; existing calls draw the same trees. `EIP_ICON_NAMES` stays alphabetical,
-  so indexes after `competing-consumers` change; nothing documents an index. The release is a minor one (0.20.0,
+  so indexes from `correlation-identifier` on change; nothing documents an index. The release is a minor one (0.20.0,
   shared with SW-282).
 
 ## Documentation

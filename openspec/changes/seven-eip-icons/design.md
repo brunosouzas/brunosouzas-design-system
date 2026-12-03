@@ -15,12 +15,25 @@ stroked ink 5.6 (butt) and the head polygon ink-filled and ink-stroked 3, then a
 | `message-history` | lines (1.5) `19.5,10 19.5,34.5`, `19.5,13.5 30.5,13.5`, `19.5,25 30.5,25`, `19.5,34.5 30.5,34.5`; circle (19.5, 6) r 4, iconLine, ink 1.75; rect `30.5,8 18 x 11` transitional, ink 1.5; line `30.5,8 39.5,14.5 48.5,8` (1.5); rect `30.5,21.5 7 x 7` healthy, ink 1.5; rect `30.5,31 7 x 7` caller, ink 1.5 |
 | `message-store` | Face; cylinder (32, 11, 27, 10, 3.6) |
 | `remote-procedure-invocation` | App `3,6 12 x 28`; App `49,6 12 x 28`; thick arrow `M15,13 H40`, head `48,13 40,17.8 40,8.2`; thick arrow `M24,27 H49`, head `16,27 24,22.2 24,31.8` |
-| `shared-database` | for the paths `M11,13 V18 H53 V13` and `M32,13 V25`: each stroked ink 4.6, then both stroked iconLine 2.4, round joins, butt caps; App `3,2 16 x 11`, `24,2 16 x 11`, `45,2 16 x 11`; cylinder (32, 26, 35, 8, 2.8) |
+| `shared-database` | four paths, all without fill, round joins, butt caps, in this order: `M11,13 V18 H53 V13` stroked ink 4.6; `M32,13 V25` ink 4.6; `M11,13 V18 H53 V13` iconLine 2.4; `M32,13 V25` iconLine 2.4. Then App `3,2 16 x 11`, `24,2 16 x 11`, `45,2 16 x 11`; cylinder (32, 26, 35, 8, 2.8) |
 | `wire-tap` | Face; line `11,16 53,16` (1.75); circle (32, 16) r 2.6 ink; line `32,16 32,24` (1.75); polygon `32.00,30.00 29.00,23.50 35.00,23.50` ink |
 
-Titles are the pattern names (`Control Bus`, `File Transfer`, `Message History`, `Message Store`,
-`Remote Procedure Invocation`, `Shared Database`, `Wire Tap`). Each description is `Icon of the <Title> pattern:
-<what it draws>.` then the credit sentence of the other icons; `message-history`'s says the book has no icon for the
-pattern, so this is drawn from its sketch.
+Titles are the pattern names. Each description is the sentence below, then `Redrawn from the Enterprise Integration
+Patterns icon by Gregor Hohpe and Bobby Woolf, enterpriseintegrationpatterns.com, CC BY 4.0.` (`message-history`
+says `sketch` where the others say `icon`).
 
-The geometry may be tuned from the owner's renders; the tests pin the final values.
+| Title | Description's first sentence |
+|---|---|
+| `Control Bus` | Icon of the Control Bus pattern: a monitor showing a signal, with two buttons. |
+| `File Transfer` | Icon of the File Transfer pattern: a file passing from one application to another. |
+| `Message History` | Icon of the Message History pattern: a message with the list of the components it passed; the book has no icon for this pattern, so this is drawn from its sketch. |
+| `Message Store` | Icon of the Message Store pattern: a component holding a database. |
+| `Remote Procedure Invocation` | Icon of the Remote Procedure Invocation pattern: one application calling another, with an arrow there and an arrow back. |
+| `Shared Database` | Icon of the Shared Database pattern: three applications joined to one database. |
+| `Wire Tap` | Icon of the Wire Tap pattern: a component whose line passes through, with a tap going down. |
+
+`control-bus`'s waveform is `color.state.healthy` because the published notation draws it green; "State colours that
+keep a meaning" admits the notation's colours in `eipIcon`, on any paint.
+
+The geometry may be tuned from the owner's renders. A tuned value replaces its row here before the merge, so this
+design stays what the spec's geometry scenario cites, and the tests pin the same values.
