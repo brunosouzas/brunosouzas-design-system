@@ -60,14 +60,18 @@ none
 - **Compatibility:** the parent `b` is byte-identical everywhere. Only `linkIcon` `stackledger` changes an existing
   drawing. The release is a minor one (0.20.0).
 
-## Open question
+## Open questions for the owner (the specs hold the proposed answer; task 4.4)
 
-- Is a product favicon one cream tile in both themes (proposed: the family rule names the cream tile), or a dark tile
-  on a dark theme, as the parent favicon switches? The renders show both.
+- A product favicon is one cream tile in both themes (proposed: the family rule names the cream tile), not a dark tile
+  on a dark theme as the parent favicon switches.
+- The dark `tenavuAccent` `#55C2C9`.
+- On a dark surface the moon and the signs take `brand.dark.accent` `#FF7A45`, as the parent's dark symbol does
+  (proposed); the request names the light `#E04E17`.
 
 ## Documentation
 
 - ADR 0013 and `docs/adr/README.md`; a note on ADR 0006 and ADR 0007's headers.
 - `README.md`: the brands and signs, the new format and background, an "Upgrading to 0.20.0" note.
 - `docs/architecture.md`: only if its module map names what changes.
+- `docs/roadmap.md`: row 13l, this change (0.20.0).
 - Vault notes after the merge: the project's `_index.md` and `changelog.md`.

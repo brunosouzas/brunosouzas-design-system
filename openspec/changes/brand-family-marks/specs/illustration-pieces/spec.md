@@ -24,7 +24,7 @@
 
 #### Scenario: A sign keeps the moon
 - **WHEN** `symbol` is called with `brand: "tenavu"` and each of the four signs
-- **THEN** each group holds the `t`, the moon, then that sign's path in `#E04E17`, every drawn box inside the 32 × 32 box
+- **THEN** each group holds the `t`, the moon, then that sign's path in `#E04E17`, and each sign's box, widened by half its stroke width, lies within x 23.5 to 31.5 and y 20 to 30.1
 
 #### Scenario: A sign without tenavu
 - **WHEN** `symbol` is called with `sign: "log"` and no `brand`, or with `brand: "stackledger"`
@@ -33,7 +33,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: The stackledger link icon
-`linkIcon` with `icon: "stackledger"` SHALL draw, after the face, one group `translate(5.25 5.12) scale(0.875)` holding the stackledger mark's `s` and moon exactly as `symbol` draws them on the light surface, on both surfaces, every shape inside the face. Its title is `stackledger` and its description `stackledger icon: the product's mark, an s with the family's moon.`
+`linkIcon` with `icon: "stackledger"` SHALL draw, after the face, one group `translate(5.16 5.12) scale(0.875)` holding the stackledger mark's `s` and moon exactly as `symbol` draws them on the light surface, on both surfaces, every shape inside the face. Its title is `stackledger` and its description `stackledger icon: the product's mark, an s with the family's moon.`
 
 #### Scenario: stackledger on light
 - **WHEN** `linkIcon({ icon: "stackledger", x: 0, y: 0 })` is called

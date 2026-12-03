@@ -20,7 +20,7 @@ A `favicon` or `avatar` spec SHALL accept `brand` (`brunosouzas`, `tenavu`, `sta
 - **THEN** it reports `brand: not used by the og format`, or `brand: expected one of brunosouzas, tenavu, stackledger, found "acme"`, or `background: a product's tile is always cream`, or, on a favicon, `background: not used by the favicon format`; nothing is written
 
 ### Requirement: Product sign on an avatar
-An `avatar` spec with `brand: "tenavu"` SHALL accept `sign` (`log`, `errors`, `audit`, `contract`), passed to `symbol`. A `sign` without tenavu is reported as `sign: only the tenavu mark takes a sign`; any other format, `favicon` included, reports `sign: not used by the <format> format`, because at 16 px only the letter and the moon read.
+An `avatar` spec with `brand: "tenavu"` SHALL accept `sign` (`log`, `errors`, `audit`, `contract`), passed to `symbol`. A `sign` without tenavu is reported as `sign: only the tenavu mark takes a sign`; any other format, `favicon` included, reports `sign: not used by the <format> format`, because at 16 px only the letter and the moon read. Where a format refuses `brand` or `sign`, that message is the only one for the key.
 
 #### Scenario: Connector icon
 - **WHEN** an `avatar` spec has `brand: "tenavu"` and `sign: "log"`
@@ -29,6 +29,10 @@ An `avatar` spec with `brand: "tenavu"` SHALL accept `sign` (`log`, `errors`, `a
 #### Scenario: Sign refused
 - **WHEN** a favicon spec has `brand: "tenavu"` and `sign: "log"`, then an avatar spec has `sign: "log"` and no brand, then `sign: "x"` with tenavu
 - **THEN** each run reports, in turn, `sign: not used by the favicon format`, `sign: only the tenavu mark takes a sign`, `sign: expected one of log, errors, audit, contract, found "x"`, and writes nothing
+
+#### Scenario: Format refusal wins
+- **WHEN** an `og` spec has `brand: "acme"` and `sign: "log"`
+- **THEN** only `brand: not used by the og format` and `sign: not used by the og format` are reported for those keys
 
 ### Requirement: Social preview format
 `format: "social"` SHALL write a 1280 × 640 image (`viewBox="0 0 1280 640"`), a repository's social preview, with the keys, layers and rules of an `og` image: `background`, `rings`, `pieces`, `custom`, `customAt`, `text` and `signature`, without rounded corners; `height` is refused.
@@ -84,7 +88,7 @@ A spec SHALL be a JSON object with `id` (safe slug), `title` and `description` (
 - **THEN** the first two are reported as "not used by the avatar format", the third as `background: expected one of <the cover background names>, found "pink"`; each run exits 1 and writes nothing
 
 ### Requirement: Avatar ground
-An `avatar` spec without a product brand SHALL accept an optional `background`, a `coverBackground` name; the square behind the symbol takes that pair's `fill`, and its ring colour is unused. Without `background` the square stays `brand.light.accentText` and the output is byte-identical to 0.9.1's.
+An `avatar` spec without a product brand SHALL accept an optional `background`, a `coverBackground` name but `neutralDark`; the square behind the symbol takes that pair's `fill`, and its ring colour is unused. Without `background` the square stays `brand.light.accentText` and the output is byte-identical to 0.9.1's.
 
 #### Scenario: Avatar on the neutral ground
 - **WHEN** an avatar spec has `background: "neutral"`
@@ -114,7 +118,7 @@ A `cover`, `banner`, `linkedin-card`, `og` or `social` spec SHALL accept an opti
 - **THEN** each run reports `signature` as "not used by the linkedin-banner format", exits 1 and writes nothing
 
 ### Requirement: Only track and neutral cover backgrounds
-`coverBackground` SHALL hold the pairs of design-tokens "Measured cover backgrounds": the four track defaults (`fill` equal to `brand.light.track*`), their seven named tones, `neutral` and `neutralDark`, each usable as the `background` of a cover, banner, LinkedIn card, LinkedIn banner, og or social spec. The 21 entries measured before 0.6.0 stay removed: these thirteen are the only backgrounds.
+`coverBackground` SHALL hold the pairs of design-tokens "Measured cover backgrounds": the four track defaults, their seven tones, `neutral` and `neutralDark`. All but `neutralDark` are usable by a cover, banner, LinkedIn card, LinkedIn banner, og or social spec (and an avatar); `neutralDark` only by a banner without `signature`. The 21 entries measured before 0.6.0 stay removed.
 
 #### Scenario: Track background accepted
 - **WHEN** a cover spec has `background: "trackIntegration"`, then `background: "deliveryMint"`
@@ -123,6 +127,10 @@ A `cover`, `banner`, `linkedin-card`, `og` or `social` spec SHALL accept an opti
 #### Scenario: Dark banner
 - **WHEN** a `banner` spec with `background: "neutralDark"` holds a tenavu `symbol` and a `headline`, both with `surface: "dark"`
 - **THEN** the background is `#121110`, the rings `#1D1C1A`, the `t` is `#55C2C9` and the headline `#F1EEE8`
+
+#### Scenario: Dark ground refused
+- **WHEN** an `og` spec, then an avatar spec, has `background: "neutralDark"`, then a banner spec has it with `signature: true`
+- **THEN** the runs report `background: neutralDark is only for a banner` twice, then `signature: not drawn on neutralDark`, and write nothing
 
 #### Scenario: Removed background refused
 - **WHEN** a cover spec has `background: "peach"`, or a banner spec `background: "navy"`
