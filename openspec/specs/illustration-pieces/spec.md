@@ -188,11 +188,11 @@ A piece SHALL draw no word of its own: the only text nodes are the caller's `tex
 - **THEN** they are exactly `GO`; `?`, `proposal.md`; nothing; and nothing
 
 ### Requirement: EIP icons as data
-The library SHALL hold 27 EIP icons as data, the 26 published ones and `recipient-list` (name, title, description, nodes in a 64x40 box) with token colours, and `eipIcon({ name, x, y, scale })` SHALL place one inside a group with `stroke="none"`. Each icon keeps its CC BY 4.0 credit in its description; an unknown name is rejected.
+The library SHALL hold 34 EIP icons as data, in alphabetical order (name, title, description, nodes in a 64x40 box) with token colours, and `eipIcon({ name, x, y, scale })` SHALL place one inside a group with `stroke="none"`. Each icon keeps its CC BY 4.0 credit in its description; an unknown name is rejected.
 
 #### Scenario: The 26 names
 - **WHEN** the test lists the icon names
-- **THEN** they are the 26 published names and `recipient-list`, in alphabetical order from `aggregator` to `transactional-client` (`recipient-list` between `publish-subscribe-channel` and `request-reply`), each with a non-empty title and a description that names Gregor Hohpe and Bobby Woolf and CC BY 4.0
+- **THEN** they are, in this order, `aggregator`, `canonical-data-model`, `channel-adapter`, `claim-check`, `competing-consumers`, `content-based-router`, `content-enricher`, `content-filter`, `control-bus`, `correlation-identifier`, `dead-letter-channel`, `event-driven-consumer`, `file-transfer`, `guaranteed-delivery`, `idempotent-receiver`, `invalid-message-channel`, `message-expiration`, `message-filter`, `message-history`, `message-store`, `message-translator`, `point-to-point-channel`, `polling-consumer`, `process-manager`, `publish-subscribe-channel`, `recipient-list`, `remote-procedure-invocation`, `request-reply`, `return-address`, `scatter-gather`, `shared-database`, `splitter`, `transactional-client`, `wire-tap`, each with a non-empty title and a description that names Gregor Hohpe and Bobby Woolf and CC BY 4.0
 
 #### Scenario: Icon colours
 - **WHEN** the test collects every colour in the icon data
@@ -200,11 +200,19 @@ The library SHALL hold 27 EIP icons as data, the 26 published ones and `recipien
 
 #### Scenario: Unknown icon
 - **WHEN** `eipIcon` is called with `name: "message-bus"`
-- **THEN** it throws a `RangeError` naming `name` and listing that the name is not one of the 27
+- **THEN** it throws a `RangeError` naming `name` and its message listing the 34 names, from `aggregator` to `wire-tap`
 
 #### Scenario: Recipient List geometry
 - **WHEN** `eipIcon({ name: "recipient-list", x: 0, y: 0 })` is called
 - **THEN** the nodes of its group are, in order, the face and the list and outputs of `project-category-and-recipient-list-icons` design §2: the component rect, the list rect, its three lines, the three lines from (26, 19.5) to the outputs at y 10, 19.5 and 29, and for each output its diamond and its line to x 58, and no node has a `translate` transform
+
+#### Scenario: Geometry of the seven new icons
+- **WHEN** each of the seven new names is drawn with `eipIcon`
+- **THEN** its nodes are those of its row of `seven-eip-icons` design, in order, equal in tag, geometry (points, path data, position and size) and in the `fill`, `stroke`, `stroke-width` and line join and cap the design gives, and every shape, widened by half its stroke width, lies within x 0 to 64 and y 0 to 40
+
+#### Scenario: A new icon on a name tag
+- **WHEN** `nameTag` takes `icon: "wire-tap"`
+- **THEN** it draws that icon, as with any EIP icon name
 
 ### Requirement: Ink sticker on a surface
 `lineBadge` (unless flat), `stationMarker`, `countBadge`, `licenceMark` and the three nodes (unless placeholder) SHALL draw the sticker of `metro-and-diagram-pieces` design §3: a `surface.shadow` copy moved by `map.shadow` × `inkScale` when above 0, a rim in `surface.rim` when `rimWidth` > 0, then the face outlined in ink ("Ink on the dark surface"). `surface` is `light` (default) or `dark`; `inkScale` is 0.25 to 8; `pipe` takes neither, and `ledgerMark` takes only `surface`.
@@ -953,7 +961,7 @@ The package SHALL export one `bankObject({ name, x, y, surface, scale })` piece 
 - **THEN** it throws a `RangeError` naming `face` as an unknown parameter
 
 ### Requirement: Brand notation icons
-The package SHALL export the brand notation, a family separate from the 27 diagram icons (`EIP_ICONS`, `EIP_ICON_NAMES`, `eipIcon`): `BRAND_NOTATION_ICON_NAMES` (19 camelCase names: 13 EIP, 3 delivery, 3 AI) and the piece `brandNotationIcon({ name, x, y, surface, scale })`. The two families share no export and no piece; the same pattern may carry the same word in both name lists (`splitter`, `aggregator`), each drawn only by its own piece.
+The package SHALL export the brand notation, a family separate from the 34 diagram icons (`EIP_ICONS`, `EIP_ICON_NAMES`, `eipIcon`): `BRAND_NOTATION_ICON_NAMES` (19 camelCase names: 13 EIP, 3 delivery, 3 AI) and the piece `brandNotationIcon({ name, x, y, surface, scale })`. The two families share no export and no piece; the same pattern may carry the same word in both name lists (`splitter`, `aggregator`), each drawn only by its own piece.
 
 #### Scenario: Two families, no shared export
 - **WHEN** the package's exports are read
@@ -1845,12 +1853,12 @@ Every `storeNode` call valid in 0.14.1 SHALL draw the same tree and the same `to
 No EIP icon SHALL draw an offset shadow (ADR 0009). An offset shadow is a node or group with a `translate(…)` transform, or an ink-filled node without a stroke that repeats the shape of a later node of the same icon moved right and down by the same amount, more than 0 and at most 3, compared at 2 decimals. Every other node of each 0.14.1 icon stays, in its order and unchanged, with the icon's name, title and description.
 
 #### Scenario: No offset shadow
-- **WHEN** the shadow rule of `flat-eip-icons-and-empty-queue` design §1 is applied to each of the 27 icons
+- **WHEN** the shadow rule of `flat-eip-icons-and-empty-queue` design §1 is applied to each of the 34 icons
 - **THEN** it finds no node
 
 #### Scenario: Every face kept
 - **GIVEN** `test/fixtures/eip-icons-0.14.1.json`, written by `scripts/freeze-eip-book-pieces.ts` from `d26f254` before any code
-- **WHEN** each icon that has a frozen entry (the 26 of 0.14.1; `recipient-list` is newer) is compared with it
+- **WHEN** each icon that has a frozen entry (the 26 of 0.14.1) is compared with it
 - **THEN** the frozen names appear in the frozen order, each icon's name, title and description equal the frozen ones, and its nodes deep-equal the frozen nodes without the 46 nodes listed in `flat-eip-icons-and-empty-queue` design §1
 
 #### Scenario: A shadow is caught

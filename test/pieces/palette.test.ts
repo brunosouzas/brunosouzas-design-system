@@ -69,8 +69,8 @@ const STATE_PARTS: Record<string, readonly StatePart[]> = {
   renewalRing: [{ part: "inner band (renewal due)", at: "1", attr: "stroke", values: [S.blocked] }],
   licenceMark: [{ part: "face (owned)", at: "0", attr: "fill", values: [S.healthy] }],
   // The published EIP notation ("Icon colours"), alone or on a name tag: anywhere in the icon.
-  eipIcon: [{ part: "icon", within: "0", attr: "fill", values: EIP_STATES }],
-  nameTag: [{ part: "icon", within: "1/2", attr: "fill", values: EIP_STATES }],
+  eipIcon: [{ part: "icon", within: "0", attr: "fill", values: EIP_STATES }, { part: "icon's signal line", within: "0", attr: "stroke", values: [S.healthy] }],
+  nameTag: [{ part: "icon", within: "1/2", attr: "fill", values: EIP_STATES }, { part: "icon's signal line", within: "1/2", attr: "stroke", values: [S.healthy] }],
 };
 
 const nodesOf = (nodes: readonly (SvgNode | string)[]): SvgNode[] => nodes.flatMap((node) => (typeof node === "string" ? [] : [node, ...nodesOf(node.children)]));
