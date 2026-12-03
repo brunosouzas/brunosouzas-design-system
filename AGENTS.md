@@ -9,6 +9,7 @@ Delivery: B package (npm `@brunosouzas/signwright`)
 Model: 2 release PR
 Integration branch: `main`
 Deliver and verify: a merge into `main` publishes nothing; release-please keeps the release pull request, Bruno merges it, and `release.yml` publishes after he approves the `npm` environment (`docs/release.md`); verify with `npm view @brunosouzas/signwright version`
+Docs: `README.md` (brunosouzas), `AGENTS.md` (brunosouzas), `docs/` (brunosouzas); external: brain vault `10-personal/projects/brunosouzas-design-system/` (brunosouzas)
 
 Layout: `tokens/source.json` (the only place token values are written) generates `tokens/generated/` (committed; never edit by hand); `src/brand/` holds the motion components and their frame logic (`motion.ts`); `src/pieces/` the illustration pieces and `src/fonts/` with `fonts/` the embedded faces; `scripts/` holds the token build and the image commands; `test/` the vitest suites. Node.js 22.12 or later.
 
