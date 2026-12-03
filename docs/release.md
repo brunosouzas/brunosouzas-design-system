@@ -46,7 +46,7 @@ Three controls, so neither a merge nor a pushed tag alone publishes:
 
 - **The tag check.** Only a commit on `main`, so only merged and reviewed code, is released, and only when its version is the tag's.
 - **The environment `npm`.** Its required reviewer is the owner, so every publishing run waits for his approval.
-- **The trusted publisher on npm** (from the second release of `@brunosouzas/signwright`, see [Signwright's first publication](#signwrights-first-publication)). npm accepts a publication only from the workflow `release.yml` of `brunosouzas/signwright`, running in the environment `npm`.
+- **The trusted publisher on npm** (from the second release of `@brunosouzas/signwright`, see [Signwright's first publication](#signwrights-first-publication)). npm accepts a publication only from the workflow `release.yml` of `brunosouzas/signwright`, running in the environment `npm`, and only while that publisher allows direct `npm publish`.
 
 A tag ruleset stops a `v*` tag from being created, moved or deleted by anyone but its two bypasses, the release app and the owner.
 
@@ -81,7 +81,7 @@ npm lets a package trust a GitHub workflow only once the package exists. So the 
    ```
 
    Verify: `npm view signwright@0.18.0 deprecated` and `npm view @brunosouzas/design-system@0.17.0 deprecated` print the message.
-9. **Owner, at the next release** (0.19.1 or later), after merging its release pull request and right before approving `publish`: on `@brunosouzas/signwright` → Settings → Trusted Publisher → GitHub Actions, add user `brunosouzas`, repository `signwright`, workflow filename `release.yml`, environment `npm`; save, then approve. That publication validates it.
+9. **Owner, at the next release** (0.19.1 or later), after merging its release pull request and right before approving `publish`: on `@brunosouzas/signwright` → Settings → Trusted Publisher → GitHub Actions, add user `brunosouzas`, repository `signwright`, workflow filename `release.yml`, environment `npm`, and under **Allowed actions** tick `npm publish` (the workflow publishes directly; new configurations allow staged publishing, and direct publishing is a separate choice, [npm, trusted publishers](https://docs.npmjs.com/trusted-publishers)); save, then approve. npm does not check the values on save: that publication validates them. (Done with 0.20.0, whose first attempt failed with `ENEEDAUTH` because the publisher had not been added.)
 
 Between steps 3 and 6 the README names a package that is not on npm yet.
 
@@ -112,7 +112,7 @@ While it lives, this token can publish every package of the scope that does not 
 | 0.19.0 is on npm but wrong or without provenance | npm never takes the same version twice: finish step 7, deprecate 0.19.0, fix and release 0.19.1 as in step 9; step 8 waits for a good version |
 | npm published, the GitHub release failed | "Re-run failed jobs" |
 | Step 7 is not finished | The token still publishes: finish step 7 before any other release |
-| A later `publish` is refused by OpenID Connect (trusted publisher missing, wrong or expired) | Delete and re-create the trusted publisher, then "Re-run failed jobs" within the run's 7 days; the script reuses its tag |
+| A later `publish` is refused by OpenID Connect, for example with `ENEEDAUTH` (trusted publisher missing, wrong or expired) | Delete the trusted publisher if there is one (it cannot be edited), create it with the values of step 9, then "Re-run failed jobs" within the run's 7 days; the script reuses its tag |
 | A deprecation is wrong | Run `npm deprecate` again with the right text; an empty message removes it |
 
 ## The GitHub environment and the tag ruleset
