@@ -1,0 +1,31 @@
+{
+  "id": "tenavu-banner-light",
+  "title": "tenavu",
+  "description": "The tenavu mark beside the name tenavu.",
+  "format": "banner",
+  "background": "neutral",
+  "rings": {
+    "cx": 960,
+    "cy": 210
+  },
+  "pieces": [
+    {
+      "piece": "symbol",
+      "x": 270,
+      "y": 98,
+      "scale": 7,
+      "brand": "tenavu",
+      "surface": "light"
+    },
+    {
+      "piece": "headline",
+      "x": 520,
+      "y": 255,
+      "size": 128,
+      "lines": [
+        "tenavu"
+      ],
+      "surface": "light"
+    }
+  ]
+}

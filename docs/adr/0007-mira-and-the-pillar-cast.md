@@ -4,6 +4,7 @@
 - Amended by [ADR 0005's amendment of 2026-11-09](0005-neutral-videos-and-the-cast.md) (words on screen are English)
 - Amended by [ADR 0009](0009-one-piece-grammar.md) (bank objects and the robot show the idle eyes; the emotes are kept and restyled)
 - Amended 2026-11-12 (AB#337): the supporting characters Balão and Chaves
+- Amended by [ADR 0013](0013-one-brand-family.md): the products' marks join the parent's family (the cast is unchanged)
 - Date: 2026-11-05
 - Supersedes: ADR 0005 (the cast; its neutral-video and storyboard-gate rules are unchanged, only the characters themselves are replaced)
 

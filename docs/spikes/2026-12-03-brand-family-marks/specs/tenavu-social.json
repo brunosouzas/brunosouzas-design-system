@@ -1,0 +1,31 @@
+{
+  "id": "tenavu-social",
+  "title": "tenavu",
+  "description": "The tenavu mark beside the name tenavu.",
+  "format": "social",
+  "background": "neutral",
+  "rings": {
+    "cx": 1040,
+    "cy": 320
+  },
+  "pieces": [
+    {
+      "piece": "symbol",
+      "x": 250,
+      "y": 160,
+      "scale": 10,
+      "brand": "tenavu",
+      "surface": "light"
+    },
+    {
+      "piece": "headline",
+      "x": 610,
+      "y": 390,
+      "size": 160,
+      "lines": [
+        "tenavu"
+      ],
+      "surface": "light"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import { LINK_ICONS, LINK_ICON_NAMES, linkIcon } from "../../src/pieces/link-ico
 import { DIAGRAM_PIECES, altFrame, edgeLabel, stateStart } from "../../src/pieces/diagram";
 import { ledgerMark, licenceMark, renewalRing, suggestedHalo, zone } from "../../src/pieces/metro";
 import { symbol } from "../../src/pieces/symbol";
+import { boxOf } from "./mark-box";
 import * as ROOT from "../../src/pieces/index";
 import { PIECES } from "../../src/pieces/library";
 
@@ -145,10 +146,11 @@ describe("Link icons as data", () => {
       ["website", "Website", "color.state.healthy"],
       ["stackledger", "stackledger", "color.white"],
       ["brunosouzas", "brunosouzas.com", "color.white"],
+      ["tenavu", "tenavu", "color.white"],
     ]);
     const glyph = (icon: string) => (linkIcon({ icon, x: 0, y: 0 }).body[0].children as SvgNode[]).slice(1);
     const faceFill = (icon: string) => ((linkIcon({ icon, x: 0, y: 0 }).body[0].children as SvgNode[])[0]).attrs.fill;
-    expect(["github", "linkedin", "email", "website", "stackledger", "brunosouzas"].map(faceFill)).toEqual(["#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF"]);
+    expect(["github", "linkedin", "email", "website", "stackledger", "brunosouzas", "tenavu"].map(faceFill)).toEqual(["#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF"]);
     const ink = "#121212";
     expect(glyph("linkedin")).toEqual([
       { tag: "rect", attrs: { x: 12, y: 18.5, width: 4, height: 11.5, rx: 1, fill: ink, stroke: "none" }, children: [] },
@@ -181,50 +183,51 @@ describe("Link icons as data", () => {
   });
 
   test("Unknown icon", () => {
-    expect(() => linkIcon({ icon: "x", x: 0, y: 0 })).toThrow(/^linkIcon: icon: expected one of github, linkedin, email, website, stackledger, brunosouzas, found "x"$/);
+    expect(() => linkIcon({ icon: "x", x: 0, y: 0 })).toThrow(/^linkIcon: icon: expected one of github, linkedin, email, website, stackledger, brunosouzas, tenavu, found "x"$/);
     expect(() => linkIcon({ x: 0, y: 0 } as never)).toThrow(/^linkIcon: icon: missing required parameter/);
   });
 
   // Change presence-formats (AB#325), task 2.1: illustration-pieces "The stackledger link icon", "Link icons as data".
   const stackledger = (surface?: "light" | "dark") => linkIcon({ icon: "stackledger", x: 0, y: 0, ...(surface ? { surface } : {}) }).body[0];
 
-  test("stackledger on light", () => {
-    const group = stackledger();
-    expect(group.attrs).toEqual({ transform: "translate(0 0) scale(1)", stroke: "none" });
-    expect(group.children).toEqual([
-      { tag: "rect", attrs: { x: 2, y: 2, width: 38, height: 38, rx: 9, fill: "#FFFFFF", stroke: "#121212", "stroke-width": 2.5 }, children: [] },
-      { tag: "path", attrs: { d: "M10.3 29.3 L18.6 21 L31.7 21", fill: "none", stroke: "#E04E17", "stroke-width": 5.3, "stroke-linecap": "round", "stroke-linejoin": "round" }, children: [] },
-      { tag: "circle", attrs: { cx: 18.6, cy: 21, r: 4.75, fill: "#FFFFFF", stroke: "#121212", "stroke-width": 2.5 }, children: [] },
-      { tag: "circle", attrs: { cx: 31.7, cy: 21, r: 3.1, fill: "#FFFFFF", stroke: "#121212", "stroke-width": 2 }, children: [] },
-    ]);
-    const data = LINK_ICONS.find((icon) => icon.name === "stackledger")!;
-    expect([data.title, data.description, data.face]).toEqual(["stackledger", "stackledger icon: the product's mark, a bent line through two stations.", "color.white"]);
-  });
+  const productGlyph = (icon: string, surface?: "light" | "dark") => (linkIcon({ icon, x: 0, y: 0, ...(surface ? { surface } : {}) }).body[0].children as SvgNode[])[1];
+  const markShapes = (brand: "stackledger" | "tenavu") => (symbol({ x: 0, y: 0, brand }).body[0].children as SvgNode[]);
+  /** The box of the glyph's shapes through its group's transform, widened by half each stroke width. */
+  const glyphBox = (icon: string) => {
+    const glyph = productGlyph(icon);
+    const [, tx, ty, k] = /^translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)$/.exec(String(glyph.attrs.transform))!.map(Number);
+    const boxes = (glyph.children as SvgNode[]).map((node) => boxOf(node)).map(([x0, y0, x1, y1]) => [tx + k * x0, ty + k * y0, tx + k * x1, ty + k * y1]);
+    return [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))];
+  };
+
+  for (const [name, transform] of [["stackledger", "translate(5.16 5.12) scale(0.875)"], ["tenavu", "translate(5.47 6.52) scale(0.875)"]] as const) {
+    test(name === "tenavu" ? "tenavu on both surfaces" : "stackledger on light", () => {
+      const light = linkIcon({ icon: name, x: 0, y: 0 }).body[0];
+      expect(light.attrs).toEqual({ transform: "translate(0 0) scale(1)", stroke: "none" });
+      expect(light.children).toHaveLength(2);
+      expect((light.children as SvgNode[])[0].attrs).toMatchObject({ x: 2, y: 2, width: 38, height: 38, rx: 9, fill: "#FFFFFF", stroke: "#121212", "stroke-width": 2.5 });
+      expect(productGlyph(name).attrs).toEqual({ transform });
+      expect(productGlyph(name).children).toEqual(markShapes(name));
+      const dark = linkIcon({ icon: name, x: 0, y: 0, surface: "dark" }).body[0].children as SvgNode[];
+      expect(dark[0].attrs).toEqual({ ...(light.children as SvgNode[])[0].attrs, stroke: "#ADA79D" });
+      expect(dark[1]).toEqual(productGlyph(name));
+      const mine = LINK_ICONS.find((icon) => icon.name === name)!;
+      expect([mine.title, mine.description]).toEqual([name, name === "tenavu" ? "tenavu icon: the product's mark, a t with the family's moon." : "stackledger icon: the product's mark, an s with the family's moon."]);
+    });
+
+    test(name === "tenavu" ? "tenavu inside the face" : "Glyph inside the face", () => {
+      const [x0, y0, x1, y1] = glyphBox(name);
+      expect(x0 >= 2 && y0 >= 2 && x1 <= 40 && y1 <= 40).toBe(true);
+      expect(Math.abs((x0 + x1) / 2 - 21)).toBeLessThanOrEqual(0.01);
+      expect(Math.abs((y0 + y1) / 2 - 21)).toBeLessThanOrEqual(0.01);
+    });
+  }
 
   test("stackledger on dark", () => {
-    const light = stackledger().children as SvgNode[];
-    const dark = stackledger("dark").children as SvgNode[];
-    expect(dark[0].attrs).toEqual({ ...light[0].attrs, stroke: "#ADA79D" });
-    expect(dark.slice(1)).toEqual(light.slice(1));
-    expect(dark[1].attrs.stroke).toBe("#E04E17");
-    expect([dark[2].attrs.stroke, dark[3].attrs.stroke]).toEqual(["#121212", "#121212"]);
-  });
-
-  test("Glyph inside the face", () => {
-    const boxes = (stackledger().children as SvgNode[]).slice(1).map((node) => {
-      const half = Number(node.attrs["stroke-width"]) / 2;
-      if (node.tag === "circle") {
-        const [cx, cy, r] = [node.attrs.cx, node.attrs.cy, node.attrs.r].map(Number);
-        return [cx - r - half, cy - r - half, cx + r + half, cy + r + half];
-      }
-      const points = String(node.attrs.d).match(/-?[\d.]+/g)!.map(Number);
-      const xs = points.filter((_, i) => i % 2 === 0);
-      const ys = points.filter((_, i) => i % 2 === 1);
-      return [Math.min(...xs) - half, Math.min(...ys) - half, Math.max(...xs) + half, Math.max(...ys) + half];
-    });
-    for (const box of boxes) for (const edge of box) expect(edge >= 2 && edge <= 40).toBe(true);
-    const span = [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))];
-    expect(span.map((n) => Math.round(n * 100) / 100)).toEqual([7.65, 15, 35.8, 31.95]);
+    const dark = productGlyph("stackledger", "dark").children as SvgNode[];
+    expect([dark[0].attrs.stroke, dark[1].attrs.fill]).toEqual(["#3B5BDB", "#E04E17"]);
+    const data = LINK_ICONS.find((icon) => icon.name === "stackledger")!;
+    expect([data.title, data.description, data.face]).toEqual(["stackledger", "stackledger icon: the product's mark, an s with the family's moon.", "color.white"]);
   });
 
   test("Same size as the other link icons", () => {
@@ -234,7 +237,7 @@ describe("Link icons as data", () => {
   });
 
   test("Link icon list", () => {
-    expect(LINK_ICON_NAMES).toEqual(["github", "linkedin", "email", "website", "stackledger", "brunosouzas"]);
+    expect(LINK_ICON_NAMES).toEqual(["github", "linkedin", "email", "website", "stackledger", "brunosouzas", "tenavu"]);
     for (const icon of LINK_ICONS) {
       expect(icon.title.trim()).not.toBe("");
       expect(icon.description.trim()).not.toBe("");
@@ -307,7 +310,7 @@ describe("Icons hold no link, style or script", () => {
       for (const name of UI_ICON_NAMES) trees.push(uiIcon({ name, x: 0, y: 0, colour: surface === "light" ? "color.ink" : "surface.dark.text" }));
       for (const icon of LINK_ICON_NAMES) trees.push(linkIcon({ icon, x: 0, y: 0, surface }));
     }
-    expect(trees).toHaveLength(26);
+    expect(trees).toHaveLength(28);
     for (const tree of trees) {
       walk([...tree.body, ...tree.text], (node) => {
         if (typeof node === "string") {

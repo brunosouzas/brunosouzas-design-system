@@ -44,3 +44,10 @@ npx -y -p @brunosouzas/design-system@0.9.1 brunosouzas-cover av.json --out test/
 ```
 
 SHA-256 `e2526829b5cbf4c3f6ec9ac2c0e3dd7282b7f5d616c8d38a31df8af48dcb6f81`. The test "Default avatar unchanged" compares the command's output against it, byte for byte. It is not a golden of a fixture: it is never regenerated.
+
+`favicon-0.19.0.svg` and `../symbol-0.19.0.json` (change `brand-family-marks`, SW-282) are the baselines of the parent mark, captured from the 0.19.0 code before `symbol` took a `brand`: the favicon of `{ "id": "fav", "title": "Symbol", "description": "The b-with-moon symbol, favicon-sized.", "format": "favicon" }` and three `symbol` calls (light, dark, scaled) with their trees. The tests "Parent output unchanged" and "The parent mark unchanged" compare against them. Neither is ever regenerated.
+
+| File | SHA-256 |
+|---|---|
+| `favicon-0.19.0.svg` | `ce72dac577db570170290ccf5a9257e750744b111178785b279e582fb1ede21c` |
+| `symbol-0.19.0.json` | `ec68f2334ec4255de5996125b9dc1f3705a8bce995f3c59312ceb5ff050b0dcb` |

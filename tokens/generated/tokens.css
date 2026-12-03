@@ -18,6 +18,7 @@
   --ds-brand-dark-on-accent: #121110;
   --ds-brand-dark-stackledger-accent: #7D8CFF;
   --ds-brand-dark-success: #5BBF86;
+  --ds-brand-dark-tenavu-accent: #55C2C9;
   --ds-brand-dark-text: #F1EEE8;
   --ds-brand-dark-text-muted: #ADA79D;
   --ds-brand-dark-track-ai: #1B1F28;
@@ -35,6 +36,7 @@
   --ds-brand-light-on-accent: #FFFFFF;
   --ds-brand-light-stackledger-accent: #3B5BDB;
   --ds-brand-light-success: #2B7A4B;
+  --ds-brand-light-tenavu-accent: #0B6E75;
   --ds-brand-light-text: #121212;
   --ds-brand-light-text-muted: #5C5852;
   --ds-brand-light-track-ai: #C5CDF2;
@@ -80,6 +82,8 @@
   --ds-cover-background-integration-sand-ring: #D8BF8C;
   --ds-cover-background-neutral-fill: #F6F3EC;
   --ds-cover-background-neutral-ring: #D8D6D0;
+  --ds-cover-background-neutral-dark-fill: #121110;
+  --ds-cover-background-neutral-dark-ring: #1D1C1A;
   --ds-cover-background-personal-rose-fill: #F5C9DA;
   --ds-cover-background-personal-rose-ring: #E0ABC0;
   --ds-cover-background-track-ai-fill: #C5CDF2;

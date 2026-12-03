@@ -1,0 +1,7 @@
+{
+  "id": "stackledger-link-icon-dark",
+  "title": "stackledger",
+  "description": "stackledger link icon on the dark page.",
+  "format": "icon",
+  "pieces": [{ "piece": "linkIcon", "icon": "stackledger", "size": 92, "surface": "dark" }]
+}

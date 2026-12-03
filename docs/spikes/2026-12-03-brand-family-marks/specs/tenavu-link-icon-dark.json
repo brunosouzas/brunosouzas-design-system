@@ -1,0 +1,7 @@
+{
+  "id": "tenavu-link-icon-dark",
+  "title": "tenavu",
+  "description": "tenavu link icon on the dark page.",
+  "format": "icon",
+  "pieces": [{ "piece": "linkIcon", "icon": "tenavu", "size": 92, "surface": "dark" }]
+}

@@ -1,6 +1,7 @@
 // Integration tests of the cover command's diagram and icon formats, text tables,
 // --lang and customAt (spec cover-cli; change designer-formats, tasks 3.1-3.4).
 // Each test title is the spec scenario it proves.
+import { createHash } from "node:crypto";
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -227,16 +228,18 @@ describe("Icon output", () => {
 
   // Change presence-formats (AB#325), task 2.3: illustration-pieces "The stackledger link icon".
   test("stackledger in an icon spec", async () => {
-    const text = { title: "stackledger", description: "stackledger icon: the product's mark, a bent line through two stations." };
+    const text = { title: "stackledger", description: "stackledger icon: the product's mark, an s with the family's moon." };
     const svg = await svgOf(icon({ piece: "linkIcon", icon: "stackledger" }, text));
     expect(rootOf(svg)).toContain('width="46" height="46" viewBox="0 0 46 46"');
-    expect(svg).toContain('<path d="M10.3 29.3 L18.6 21 L31.7 21"');
+    expect(svg).toContain('<g transform="translate(5.16 5.12) scale(0.875)">');
     // The palette check on the drawn tree, on both surfaces: the v2 palette (ADR 0009), no state colour.
     const palette = new Set<string>([
-      ...Object.values(tokens.brand).flatMap((theme) => Object.entries(theme).flatMap(([role, value]) => (role === "stackledgerAccent" ? [] : [value]))),
+      ...Object.values(tokens.brand).flatMap((theme) => Object.entries(theme).flatMap(([role, value]) => (role === "stackledgerAccent" || role === "tenavuAccent" ? [] : [value]))),
       ...Object.values(tokens.surface).flatMap((theme) => Object.values(theme).map(String)),
       tokens.color.white, tokens.color.ink, tokens.color.ring, tokens.color.panel,
       ...Object.values(tokens.illustration),
+      // The product accent, admitted for this icon only.
+      tokens.brand.light.stackledgerAccent,
       "none",
     ]);
     const paints = (node: SvgNode | string): string[] =>
@@ -246,7 +249,7 @@ describe("Icon output", () => {
       expect(validateCoverSpec(spec)).toEqual([]);
       const found = paints(coverTree(spec as CoverSpec));
       expect(found.filter((value) => !palette.has(value))).toEqual([]);
-      expect(found).toContain(tokens.illustration.accent);
+      expect(found).toContain(tokens.brand.light.stackledgerAccent);
     }
   });
 
@@ -270,7 +273,7 @@ describe("Icon output", () => {
     }
     // The palette check on the drawn tree, on both surfaces: the v2 palette (ADR 0009), no state colour.
     const palette = new Set<string>([
-      ...Object.values(tokens.brand).flatMap((theme) => Object.entries(theme).flatMap(([role, value]) => (role === "stackledgerAccent" ? [] : [value]))),
+      ...Object.values(tokens.brand).flatMap((theme) => Object.entries(theme).flatMap(([role, value]) => (role === "stackledgerAccent" || role === "tenavuAccent" ? [] : [value]))),
       ...Object.values(tokens.surface).flatMap((theme) => Object.values(theme).map(String)),
       tokens.color.white, tokens.color.ink, tokens.color.ring, tokens.color.panel,
       ...Object.values(tokens.illustration),
@@ -686,5 +689,106 @@ describe("LinkedIn profile photo zones", () => {
     expect(await ws.run("li.json", "--out", "li.svg")).toBe(0);
     expect(ws.out).toEqual(["wrote li.svg"]);
     expect(ws.err).toEqual([]);
+  });
+});
+
+// Change brand-family-marks (SW-282): brand and sign on favicon and avatar, the social format, the dark ground.
+describe("Brand family marks in a spec", () => {
+  const favicon = (extra: Record<string, unknown> = {}) => ({ id: "fav", title: "Symbol", description: "The b-with-moon symbol, favicon-sized.", format: "favicon", ...extra });
+  const avatar = (extra: Record<string, unknown> = {}) => ({ id: "av", title: "Symbol", description: "The b-with-moon symbol, filling the frame.", format: "avatar", ...extra });
+  const framed = (format: string, extra: Record<string, unknown> = {}) => ({ ...cover({ background: "neutral", ...extra }), format });
+  const mark = { piece: "symbol", x: 100, y: 100, scale: 4 };
+  const headline = { piece: "headline", x: 100, y: 400, lines: ["tenavu"], size: 96 };
+  const T = "M11.5 5.75 V21.5";
+
+  test("Product favicon", async () => {
+    for (const [brand, letter] of [["tenavu", T], ["stackledger", "M19.2 15.4"]]) {
+      const svg = await svgOf(favicon({ brand }));
+      expect(rootOf(svg)).toContain('width="32" height="32" viewBox="0 0 38 38"');
+      expect(svg).toContain('<rect width="38" height="38" rx="7" fill="#F6F3EC"/>');
+      expect(svg).toContain('<g transform="translate(3 3) scale(1)" stroke="none">');
+      expect(svg).toContain(`d="${letter}`);
+      expect(svg).not.toContain("<style>");
+    }
+  });
+
+  test("Product avatar", async () => {
+    const svg = await svgOf(avatar({ brand: "tenavu" }));
+    expect(rootOf(svg)).toContain('width="500" height="500" viewBox="0 0 500 500"');
+    expect(svg).toContain('<rect width="500" height="500" fill="#F6F3EC"/>');
+    expect(svg).toContain('<g transform="scale(13.157894736842104)">');
+    expect(svg).toContain('<g transform="translate(3 3) scale(1)" stroke="none">');
+    expect(svg).toContain(`d="${T}`);
+  });
+
+  test("Parent output unchanged", async () => {
+    const av = readFileSync(join(FIXTURES, "avatar-0.9.1.svg"), "utf8");
+    const fav = readFileSync(join(FIXTURES, "favicon-0.19.0.svg"), "utf8");
+    for (const extra of [{}, { brand: "brunosouzas" }]) {
+      expect(await svgOf(avatar(extra))).toBe(av);
+      expect(await svgOf(favicon(extra))).toBe(fav);
+    }
+    const sha = createHash("sha256").update(fav).digest("hex");
+    expect(readFileSync(join(FIXTURES, "README.md"), "utf8")).toContain(sha);
+  });
+
+  test("Brand refused", async () => {
+    expect(await problems(framed("og", { brand: "tenavu" }))).toEqual(["brand: not used by the og format"]);
+    expect(await problems(avatar({ brand: "acme" }))).toEqual(['brand: expected one of brunosouzas, tenavu, stackledger, found "acme"']);
+    for (const background of ["neutral", "pink", "neutralDark"]) {
+      expect(await problems(avatar({ brand: "tenavu", background }))).toEqual(["background: a product's tile is always cream"]);
+    }
+    expect(await problems(favicon({ brand: "tenavu", background: "neutral" }))).toEqual(["background: not used by the favicon format"]);
+  });
+
+  test("Connector icon", async () => {
+    const svg = await svgOf(avatar({ brand: "tenavu", sign: "log" }));
+    for (const part of [T, "M7.5 13.2 H18", '<circle cx="27.5" cy="9" r="2.8"', "M24.9 22.8 H30.1"]) expect(svg).toContain(part);
+  });
+
+  test("Sign refused", async () => {
+    expect(await problems(favicon({ brand: "tenavu", sign: "log" }))).toEqual(["sign: not used by the favicon format"]);
+    expect(await problems(avatar({ sign: "log" }))).toEqual(["sign: only the tenavu mark takes a sign"]);
+    expect(await problems(avatar({ brand: "tenavu", sign: "x" }))).toEqual(['sign: expected one of log, errors, audit, contract, found "x"']);
+  });
+
+  test("Format refusal wins", async () => {
+    expect(await problems(framed("og", { brand: "acme", sign: "log" }))).toEqual(["brand: not used by the og format", "sign: not used by the og format"]);
+    expect(await problems(framed("cover", { pieces: [{ ...mark, brand: "stackledger", sign: "log" }] }))).toEqual(["pieces[0].sign: only the tenavu mark takes a sign"]);
+  });
+
+  test("Social size", async () => {
+    const spec = framed("social", { pieces: [{ ...mark, brand: "tenavu" }, headline] });
+    const svg = await svgOf(spec);
+    expect(rootOf(svg)).toContain('width="1280" height="640" viewBox="0 0 1280 640"');
+    expect(svg).toContain('<g transform="translate(100 100) scale(4)" stroke="none">');
+    // The headline's words have no ancestor carrying a stroke.
+    const strokedAbove = (node: SvgNode, stroked = false): boolean[] =>
+      node.children.flatMap((child) => (typeof child === "string" ? (child === "tenavu" ? [stroked] : []) : strokedAbove(child, stroked || child.attrs.stroke !== undefined)));
+    // The title names tenavu too: both it and the headline's line stay unstroked.
+    const found = strokedAbove(coverTree(spec as CoverSpec));
+    expect(found.length).toBeGreaterThan(0);
+    expect(found).not.toContain(true);
+  });
+
+  test("Social without a background", async () => {
+    const { background: _, ...spec } = framed("social", { height: 100 });
+    const lines = await problems(spec);
+    expect(lines).toHaveLength(2);
+    expect(lines.map((line) => line.split(":")[0])).toEqual(["background", "height"]);
+  });
+
+  test("Dark banner", async () => {
+    const svg = await svgOf(framed("banner", { background: "neutralDark", pieces: [{ ...mark, brand: "tenavu", surface: "dark" }, { ...headline, surface: "dark" }] }));
+    expect(svg).toMatch(/<rect width="1200" height="420" rx="[\d.]+" fill="#121110"\/>/);
+    expect(svg).toMatch(/<g fill="none" stroke="#1D1C1A"/);
+    expect(svg).toContain('<path d="M11.5 5.75 V21.5 Q11.5 27.35 17.4 27.35 H18.6" fill="none" stroke="#55C2C9"');
+    expect(svg).toMatch(/fill="#F1EEE8"[^>]*>\s*(<[^>]*>\s*)*tenavu<\/text>/);
+  });
+
+  test("Dark ground refused", async () => {
+    expect(await problems(framed("og", { background: "neutralDark" }))).toEqual(["background: neutralDark is only for a banner"]);
+    expect(await problems(avatar({ background: "neutralDark" }))).toEqual(["background: neutralDark is only for a banner"]);
+    expect(await problems(framed("banner", { background: "neutralDark", signature: true }))).toEqual(["signature: not drawn on neutralDark"]);
   });
 });
