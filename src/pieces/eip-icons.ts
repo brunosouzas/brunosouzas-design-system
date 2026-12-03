@@ -1,7 +1,9 @@
-// The 27 EIP icons of the blog, as data (spec illustration-pieces, "EIP icons
+// The 34 EIP icons of the blog, as data (spec illustration-pieces, "EIP icons
 // as data"; design §5). The first 26 were imported once from the published icon files
 // (integration-patterns-in-mulesoft/images/icons/eip-*.svg) with every colour
-// replaced by its token; this module is now the source and is edited by hand.
+// replaced by its token; this module is now the source and is edited by hand. `message-history` and
+// `canonical-data-model` have no published icon and are drawn from the patterns'
+// sketches.
 //
 // Credit: each icon is redrawn from the Enterprise Integration Patterns icons
 // by Gregor Hohpe and Bobby Woolf, enterpriseintegrationpatterns.com,
@@ -161,6 +163,18 @@ export const EIP_ICONS: readonly EipIcon[] = [
     ],
   },
   {
+    name: "control-bus",
+    title: "Control Bus",
+    description: "Icon of the Control Bus pattern: a monitor showing a signal, with two buttons. Redrawn from the Enterprise Integration Patterns icon by Gregor Hohpe and Bobby Woolf, enterpriseintegrationpatterns.com, CC BY 4.0.",
+    nodes: [
+      n("rect", { x: "14", y: "5", width: "36", height: "29", rx: "4", fill: I.iconLine, stroke: C.ink, "stroke-width": "2", "stroke-linejoin": "round" }),
+      n("rect", { x: "18", y: "9", width: "23", height: "21", rx: "2", fill: C.ink }),
+      n("polyline", { points: "20,23 23,23 26,13 29,26 32,16 34.5,23 39,23", fill: "none", stroke: C.state.healthy, "stroke-width": "1.6", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("circle", { cx: "45.5", cy: "23", r: "1.7", fill: C.ink }),
+      n("circle", { cx: "45.5", cy: "29", r: "1.7", fill: C.ink }),
+    ],
+  },
+  {
     name: "correlation-identifier",
     title: "Correlation Identifier",
     description: "Icon of the Correlation Identifier pattern: two ID tokens linked by an arrow, attached to messages A and B. Redrawn from the Enterprise Integration Patterns icon by Gregor Hohpe and Bobby Woolf, enterpriseintegrationpatterns.com, CC BY 4.0.",
@@ -205,6 +219,35 @@ export const EIP_ICONS: readonly EipIcon[] = [
       n("polyline", { points: "38.5,19 45.28,19.0", fill: "none", stroke: C.ink, "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" }),
       n("polygon", { points: "48.50,19.00 43.90,21.53 43.90,16.47", fill: C.ink }),
       n("polygon", { points: "52.50,15.80 55.70,19.00 52.50,22.20 49.30,19.00", fill: C.ink }),
+    ],
+  },
+  {
+    name: "file-transfer",
+    title: "File Transfer",
+    description: "Icon of the File Transfer pattern: a file passing from one application to another. Redrawn from the Enterprise Integration Patterns icon by Gregor Hohpe and Bobby Woolf, enterpriseintegrationpatterns.com, CC BY 4.0.",
+    nodes: [
+      n("rect", { x: "2", y: "6", width: "11", height: "28", fill: C.state.transitional, stroke: C.ink, "stroke-width": "1.75", "stroke-linejoin": "round" }),
+      n("rect", { x: "51", y: "6", width: "11", height: "28", fill: C.state.transitional, stroke: C.ink, "stroke-width": "1.75", "stroke-linejoin": "round" }),
+      n("g", {}, [
+        n("path", { d: "M13,19.5 H17", fill: "none", stroke: C.ink, "stroke-width": "5.6", "stroke-linecap": "butt", "stroke-linejoin": "round" }),
+        n("polygon", { points: "22.50,19.50 17.00,22.91 17.00,16.09", fill: C.ink, stroke: C.ink, "stroke-width": "3", "stroke-linejoin": "round" }),
+      ]),
+      n("g", {}, [
+        n("path", { d: "M13,19.5 H17", fill: "none", stroke: I.iconLine, "stroke-width": "2.6", "stroke-linecap": "butt", "stroke-linejoin": "round" }),
+        n("polygon", { points: "22.50,19.50 17.00,22.91 17.00,16.09", fill: I.iconLine }),
+      ]),
+      n("g", {}, [
+        n("path", { d: "M40,19.5 H44.5", fill: "none", stroke: C.ink, "stroke-width": "5.6", "stroke-linecap": "butt", "stroke-linejoin": "round" }),
+        n("polygon", { points: "50.00,19.50 44.50,22.91 44.50,16.09", fill: C.ink, stroke: C.ink, "stroke-width": "3", "stroke-linejoin": "round" }),
+      ]),
+      n("g", {}, [
+        n("path", { d: "M40,19.5 H44.5", fill: "none", stroke: I.iconLine, "stroke-width": "2.6", "stroke-linecap": "butt", "stroke-linejoin": "round" }),
+        n("polygon", { points: "50.00,19.50 44.50,22.91 44.50,16.09", fill: I.iconLine }),
+      ]),
+      n("path", { d: "M24,9 H40 V30 Q36,27 32,30 Q28,33 24,30 Z", fill: C.white, stroke: C.ink, "stroke-width": "1.75", "stroke-linejoin": "round" }),
+      n("polyline", { points: "27,14.5 37,14.5", fill: "none", stroke: C.ink, "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("polyline", { points: "27,19.5 37,19.5", fill: "none", stroke: C.ink, "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("polyline", { points: "27,24.5 37,24.5", fill: "none", stroke: C.ink, "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" }),
     ],
   },
   {
@@ -273,6 +316,32 @@ export const EIP_ICONS: readonly EipIcon[] = [
     nodes: [
       n("rect", { x: "6", y: "4", width: "52", height: "30", rx: "3", fill: C.state.healthy, stroke: C.ink, "stroke-width": "2" }),
       n("polygon", { points: "21.00,8.50 43.00,8.50 35.00,18.00 35.00,30.00 29.00,30.00 29.00,18.00", fill: I.iconLine, stroke: C.ink, "stroke-width": "1.6", "stroke-linejoin": "round" }),
+    ],
+  },
+  {
+    name: "message-history",
+    title: "Message History",
+    description: "Icon of the Message History pattern: a message with the list of the components it passed; the book has no icon for this pattern, so this is drawn from its sketch. Redrawn from the Enterprise Integration Patterns sketch by Gregor Hohpe and Bobby Woolf, enterpriseintegrationpatterns.com, CC BY 4.0.",
+    nodes: [
+      n("polyline", { points: "19.5,10 19.5,34.5", fill: "none", stroke: C.ink, "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("polyline", { points: "19.5,13.5 30.5,13.5", fill: "none", stroke: C.ink, "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("polyline", { points: "19.5,25 30.5,25", fill: "none", stroke: C.ink, "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("polyline", { points: "19.5,34.5 30.5,34.5", fill: "none", stroke: C.ink, "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("circle", { cx: "19.5", cy: "6", r: "4", fill: I.iconLine, stroke: C.ink, "stroke-width": "1.75" }),
+      n("rect", { x: "30.5", y: "8", width: "18", height: "11", fill: C.state.transitional, stroke: C.ink, "stroke-width": "1.5", "stroke-linejoin": "round" }),
+      n("polyline", { points: "30.5,8 39.5,14.5 48.5,8", fill: "none", stroke: C.ink, "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("rect", { x: "30.5", y: "21.5", width: "7", height: "7", fill: C.state.healthy, stroke: C.ink, "stroke-width": "1.5", "stroke-linejoin": "round" }),
+      n("rect", { x: "30.5", y: "31", width: "7", height: "7", fill: C.state.caller, stroke: C.ink, "stroke-width": "1.5", "stroke-linejoin": "round" }),
+    ],
+  },
+  {
+    name: "message-store",
+    title: "Message Store",
+    description: "Icon of the Message Store pattern: a component holding a database. Redrawn from the Enterprise Integration Patterns icon by Gregor Hohpe and Bobby Woolf, enterpriseintegrationpatterns.com, CC BY 4.0.",
+    nodes: [
+      n("rect", { x: "6", y: "4", width: "52", height: "30", rx: "3", fill: C.state.healthy, stroke: C.ink, "stroke-width": "2", "stroke-linejoin": "round" }),
+      n("path", { d: "M22,11 V27 A10,3.6 0 0 0 42,27 V11 Z", fill: I.iconLine, stroke: C.ink, "stroke-width": "1.75", "stroke-linejoin": "round" }),
+      n("ellipse", { cx: "32", cy: "11", rx: "10", ry: "3.6", fill: C.white, stroke: C.ink, "stroke-width": "1.75" }),
     ],
   },
   {
@@ -381,6 +450,31 @@ export const EIP_ICONS: readonly EipIcon[] = [
     ],
   },
   {
+    name: "remote-procedure-invocation",
+    title: "Remote Procedure Invocation",
+    description: "Icon of the Remote Procedure Invocation pattern: one application calling another, with an arrow there and an arrow back. Redrawn from the Enterprise Integration Patterns icon by Gregor Hohpe and Bobby Woolf, enterpriseintegrationpatterns.com, CC BY 4.0.",
+    nodes: [
+      n("rect", { x: "3", y: "6", width: "12", height: "28", fill: C.state.transitional, stroke: C.ink, "stroke-width": "1.75", "stroke-linejoin": "round" }),
+      n("rect", { x: "49", y: "6", width: "12", height: "28", fill: C.state.transitional, stroke: C.ink, "stroke-width": "1.75", "stroke-linejoin": "round" }),
+      n("g", {}, [
+        n("path", { d: "M15,13 H40", fill: "none", stroke: C.ink, "stroke-width": "5.6", "stroke-linecap": "butt", "stroke-linejoin": "round" }),
+        n("polygon", { points: "48.00,13.00 40.00,17.80 40.00,8.20", fill: C.ink, stroke: C.ink, "stroke-width": "3", "stroke-linejoin": "round" }),
+      ]),
+      n("g", {}, [
+        n("path", { d: "M15,13 H40", fill: "none", stroke: I.iconLine, "stroke-width": "2.6", "stroke-linecap": "butt", "stroke-linejoin": "round" }),
+        n("polygon", { points: "48.00,13.00 40.00,17.80 40.00,8.20", fill: I.iconLine }),
+      ]),
+      n("g", {}, [
+        n("path", { d: "M24,27 H49", fill: "none", stroke: C.ink, "stroke-width": "5.6", "stroke-linecap": "butt", "stroke-linejoin": "round" }),
+        n("polygon", { points: "16.00,27.00 24.00,22.20 24.00,31.80", fill: C.ink, stroke: C.ink, "stroke-width": "3", "stroke-linejoin": "round" }),
+      ]),
+      n("g", {}, [
+        n("path", { d: "M24,27 H49", fill: "none", stroke: I.iconLine, "stroke-width": "2.6", "stroke-linecap": "butt", "stroke-linejoin": "round" }),
+        n("polygon", { points: "16.00,27.00 24.00,22.20 24.00,31.80", fill: I.iconLine }),
+      ]),
+    ],
+  },
+  {
     name: "request-reply",
     title: "Request-Reply",
     description: "Icon of the Request-Reply pattern: a message going right on one channel and another coming back left on a second channel. Redrawn from the Enterprise Integration Patterns icon by Gregor Hohpe and Bobby Woolf, enterpriseintegrationpatterns.com, CC BY 4.0.",
@@ -439,6 +533,22 @@ export const EIP_ICONS: readonly EipIcon[] = [
     ],
   },
   {
+    name: "shared-database",
+    title: "Shared Database",
+    description: "Icon of the Shared Database pattern: three applications joined to one database. Redrawn from the Enterprise Integration Patterns icon by Gregor Hohpe and Bobby Woolf, enterpriseintegrationpatterns.com, CC BY 4.0.",
+    nodes: [
+      n("path", { d: "M11,13 V18 H53 V13", fill: "none", stroke: C.ink, "stroke-width": "4.6", "stroke-linecap": "butt", "stroke-linejoin": "round" }),
+      n("path", { d: "M32,13 V25", fill: "none", stroke: C.ink, "stroke-width": "4.6", "stroke-linecap": "butt", "stroke-linejoin": "round" }),
+      n("path", { d: "M11,13 V18 H53 V13", fill: "none", stroke: I.iconLine, "stroke-width": "2.4", "stroke-linecap": "butt", "stroke-linejoin": "round" }),
+      n("path", { d: "M32,13 V25", fill: "none", stroke: I.iconLine, "stroke-width": "2.4", "stroke-linecap": "butt", "stroke-linejoin": "round" }),
+      n("rect", { x: "3", y: "2", width: "16", height: "11", fill: C.state.transitional, stroke: C.ink, "stroke-width": "1.75", "stroke-linejoin": "round" }),
+      n("rect", { x: "24", y: "2", width: "16", height: "11", fill: C.state.transitional, stroke: C.ink, "stroke-width": "1.75", "stroke-linejoin": "round" }),
+      n("rect", { x: "45", y: "2", width: "16", height: "11", fill: C.state.transitional, stroke: C.ink, "stroke-width": "1.75", "stroke-linejoin": "round" }),
+      n("path", { d: "M24,26 V35 A8,2.8 0 0 0 40,35 V26 Z", fill: I.iconLine, stroke: C.ink, "stroke-width": "1.75", "stroke-linejoin": "round" }),
+      n("ellipse", { cx: "32", cy: "26", rx: "8", ry: "2.8", fill: C.white, stroke: C.ink, "stroke-width": "1.75" }),
+    ],
+  },
+  {
     name: "splitter",
     title: "Splitter",
     description: "Icon of the Splitter pattern: a component turning one message into three. Redrawn from the Enterprise Integration Patterns icon by Gregor Hohpe and Bobby Woolf, enterpriseintegrationpatterns.com, CC BY 4.0.",
@@ -468,6 +578,18 @@ export const EIP_ICONS: readonly EipIcon[] = [
         n("path", { d: "M2,19 H27", fill: "none", stroke: I.iconLine, "stroke-width": "3.6", "stroke-linecap": "butt", "stroke-linejoin": "round" }),
         n("polygon", { points: "36.00,19.00 27.00,24.58 27.00,13.42", fill: I.iconLine }),
       ]),
+    ],
+  },
+  {
+    name: "wire-tap",
+    title: "Wire Tap",
+    description: "Icon of the Wire Tap pattern: a component whose line passes through, with a tap going down. Redrawn from the Enterprise Integration Patterns icon by Gregor Hohpe and Bobby Woolf, enterpriseintegrationpatterns.com, CC BY 4.0.",
+    nodes: [
+      n("rect", { x: "6", y: "4", width: "52", height: "30", rx: "3", fill: C.state.healthy, stroke: C.ink, "stroke-width": "2", "stroke-linejoin": "round" }),
+      n("polyline", { points: "11,16 53,16", fill: "none", stroke: C.ink, "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("circle", { cx: "32", cy: "16", r: "2.6", fill: C.ink }),
+      n("polyline", { points: "32,16 32,24", fill: "none", stroke: C.ink, "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+      n("polygon", { points: "32.00,30.00 29.00,23.50 35.00,23.50", fill: C.ink }),
     ],
   },
 ];

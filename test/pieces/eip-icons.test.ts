@@ -5,17 +5,43 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { tokens } from "../../tokens/generated/tokens";
 import { EIP_ICONS, EIP_ICON_NAMES } from "../../src/pieces/eip-icons";
-import { eipIcon } from "../../src/pieces/library";
+import { eipIcon, nameTag } from "../../src/pieces/library";
 import type { SvgNode } from "../../src/pieces/node";
 import { SHADOWS_0_14_1, shadowIndexes } from "./eip-shadows";
 
+const NEW_NAMES = ["control-bus", "file-transfer", "message-history", "message-store", "remote-procedure-invocation", "shared-database", "wire-tap"];
 const PUBLISHED_NAMES = [
-  "aggregator", "canonical-data-model", "channel-adapter", "claim-check", "competing-consumers", "content-based-router",
-  "content-enricher", "content-filter", "correlation-identifier", "dead-letter-channel", "event-driven-consumer",
-  "guaranteed-delivery", "idempotent-receiver", "invalid-message-channel", "message-expiration", "message-filter",
-  "message-translator", "point-to-point-channel", "polling-consumer", "process-manager", "publish-subscribe-channel",
-  "recipient-list", "request-reply", "return-address", "scatter-gather", "splitter", "transactional-client",
+  "aggregator", "canonical-data-model", "channel-adapter", "claim-check", "competing-consumers", "content-based-router", "content-enricher", "content-filter", "control-bus", "correlation-identifier", "dead-letter-channel", "event-driven-consumer", "file-transfer", "guaranteed-delivery", "idempotent-receiver", "invalid-message-channel", "message-expiration", "message-filter", "message-history", "message-store", "message-translator", "point-to-point-channel", "polling-consumer", "process-manager", "publish-subscribe-channel", "recipient-list", "remote-procedure-invocation", "request-reply", "return-address", "scatter-gather", "shared-database", "splitter", "transactional-client", "wire-tap",
 ];
+
+/** The box of a shape before its stroke: rects, circles, ellipses, point lists and absolute M, H, V, Q, A and Z paths. */
+const bounds = (tag: string, a: Record<string, unknown>): [number, number, number, number] => {
+  const num = (key: string) => Number(a[key]);
+  if (tag === "rect") return [num("x"), num("y"), num("x") + num("width"), num("y") + num("height")];
+  if (tag === "circle") return [num("cx") - num("r"), num("cy") - num("r"), num("cx") + num("r"), num("cy") + num("r")];
+  if (tag === "ellipse") return [num("cx") - num("rx"), num("cy") - num("ry"), num("cx") + num("rx"), num("cy") + num("ry")];
+  const points: [number, number][] = [];
+  if (tag === "polygon" || tag === "polyline") {
+    const values = String(a.points).match(/-?[\d.]+/g)!.map(Number);
+    for (let i = 0; i < values.length; i += 2) points.push([values[i], values[i + 1]]);
+  } else {
+    let x = 0;
+    let y = 0;
+    for (const [, command, args] of String(a.d).matchAll(/([MLHVQAZ])([^MLHVQAZ]*)/g)) {
+      const values = (args.match(/-?[\d.]+/g) ?? []).map(Number);
+      if (command === "H") x = values[0];
+      else if (command === "V") y = values[0];
+      else if (command === "A") [x, y] = [values[5], values[6] + values[1]]; // the cylinder's bottom arc dips by ry
+      else if (command === "Q") {
+        points.push([values[0], values[1]]);
+        [x, y] = [values[2], values[3]];
+      } else if (command !== "Z") [x, y] = [values[0], values[1]];
+      points.push([x, y]);
+      if (command === "A") y = values[6];
+    }
+  }
+  return [Math.min(...points.map(([px]) => px)), Math.min(...points.map(([, py]) => py)), Math.max(...points.map(([px]) => px)), Math.max(...points.map(([, py]) => py))];
+};
 
 describe("EIP icons as data", () => {
   test("The 26 names", () => {
@@ -44,7 +70,7 @@ describe("EIP icons as data", () => {
 
   test("Unknown icon", () => {
     expect(() => eipIcon({ name: "message-bus", x: 0, y: 0 })).toThrow(RangeError);
-    expect(() => eipIcon({ name: "message-bus", x: 0, y: 0 })).toThrow(/^eipIcon: name: expected one of aggregator, .*recipient-list/);
+    expect(() => eipIcon({ name: "message-bus", x: 0, y: 0 })).toThrow(`eipIcon: name: expected one of ${PUBLISHED_NAMES.join(", ")}, found "message-bus"`);
   });
 
   test("Recipient List geometry", () => {
@@ -72,6 +98,108 @@ describe("EIP icons as data", () => {
     for (const node of nodes) expect(node.attrs.transform).toBeUndefined();
   });
 
+  // Change seven-eip-icons (SW-280): the rows of its design, written out independently of the data.
+  test("Geometry of the seven new icons", () => {
+    const { ink, white } = tokens.color;
+    const S = tokens.color.state;
+    const iconLine = tokens.illustration.iconLine;
+    type Shape = [string, Record<string, string>];
+    const stroked = (width: string) => ({ stroke: ink, "stroke-width": width });
+    const round = { "stroke-linejoin": "round" };
+    const rect = (x: number, y: number, w: number, h: number, extra: Record<string, string>): Shape => ["rect", { x: `${x}`, y: `${y}`, width: `${w}`, height: `${h}`, ...extra }];
+    const face = rect(6, 4, 52, 30, { rx: "3", fill: S.healthy, ...stroked("2"), ...round });
+    const app = (x: number, y: number, w: number, h: number) => rect(x, y, w, h, { fill: S.transitional, ...stroked("1.75"), ...round });
+    const line = (points: string, width: string): Shape => ["polyline", { points, fill: "none", ...stroked(width), "stroke-linecap": "round", ...round }];
+    const dot = (cx: string, cy: string, r: string): Shape => ["circle", { cx, cy, r, fill: ink }];
+    const cylinder = (cx: number, top: number, bottom: number, rx: number, ry: number): Shape[] => [
+      ["path", { d: `M${cx - rx},${top} V${bottom} A${rx},${ry} 0 0 0 ${cx + rx},${bottom} V${top} Z`, fill: iconLine, ...stroked("1.75"), ...round }],
+      ["ellipse", { cx: `${cx}`, cy: `${top}`, rx: `${rx}`, ry: `${ry}`, fill: white, ...stroked("1.75") }],
+    ];
+    const arrow = (d: string, points: string): Shape[] => {
+      const shaft = (stroke: string, width: string): Shape => ["path", { d, fill: "none", stroke, "stroke-width": width, "stroke-linecap": "butt", ...round }];
+      return [
+        ["g", {}],
+        shaft(ink, "5.6"),
+        ["polygon", { points, fill: ink, ...stroked("3"), ...round }],
+        ["g", {}],
+        shaft(iconLine, "2.6"),
+        ["polygon", { points, fill: iconLine }],
+      ];
+    };
+    const link = (d: string, stroke: string, width: string): Shape => ["path", { d, fill: "none", stroke, "stroke-width": width, "stroke-linecap": "butt", ...round }];
+    const expected: Record<string, Shape[]> = {
+      "control-bus": [
+        rect(14, 5, 36, 29, { rx: "4", fill: iconLine, ...stroked("2"), ...round }),
+        rect(18, 9, 23, 21, { rx: "2", fill: ink }),
+        ["polyline", { points: "20,23 23,23 26,13 29,26 32,16 34.5,23 39,23", fill: "none", stroke: S.healthy, "stroke-width": "1.6", "stroke-linecap": "round", ...round }],
+        dot("45.5", "23", "1.7"),
+        dot("45.5", "29", "1.7"),
+      ],
+      "file-transfer": [
+        app(2, 6, 11, 28),
+        app(51, 6, 11, 28),
+        ...arrow("M13,19.5 H17", "22.50,19.50 17.00,22.91 17.00,16.09"),
+        ...arrow("M40,19.5 H44.5", "50.00,19.50 44.50,22.91 44.50,16.09"),
+        ["path", { d: "M24,9 H40 V30 Q36,27 32,30 Q28,33 24,30 Z", fill: white, ...stroked("1.75"), ...round }],
+        line("27,14.5 37,14.5", "1.5"),
+        line("27,19.5 37,19.5", "1.5"),
+        line("27,24.5 37,24.5", "1.5"),
+      ],
+      "message-history": [
+        line("19.5,10 19.5,34.5", "1.5"),
+        line("19.5,13.5 30.5,13.5", "1.5"),
+        line("19.5,25 30.5,25", "1.5"),
+        line("19.5,34.5 30.5,34.5", "1.5"),
+        ["circle", { cx: "19.5", cy: "6", r: "4", fill: iconLine, ...stroked("1.75") }],
+        rect(30.5, 8, 18, 11, { fill: S.transitional, ...stroked("1.5"), ...round }),
+        line("30.5,8 39.5,14.5 48.5,8", "1.5"),
+        rect(30.5, 21.5, 7, 7, { fill: S.healthy, ...stroked("1.5"), ...round }),
+        rect(30.5, 31, 7, 7, { fill: S.caller, ...stroked("1.5"), ...round }),
+      ],
+      "message-store": [face, ...cylinder(32, 11, 27, 10, 3.6)],
+      "remote-procedure-invocation": [
+        app(3, 6, 12, 28),
+        app(49, 6, 12, 28),
+        ...arrow("M15,13 H40", "48.00,13.00 40.00,17.80 40.00,8.20"),
+        ...arrow("M24,27 H49", "16.00,27.00 24.00,22.20 24.00,31.80"),
+      ],
+      "shared-database": [
+        link("M11,13 V18 H53 V13", ink, "4.6"),
+        link("M32,13 V25", ink, "4.6"),
+        link("M11,13 V18 H53 V13", iconLine, "2.4"),
+        link("M32,13 V25", iconLine, "2.4"),
+        app(3, 2, 16, 11),
+        app(24, 2, 16, 11),
+        app(45, 2, 16, 11),
+        ...cylinder(32, 26, 35, 8, 2.8),
+      ],
+      "wire-tap": [
+        face,
+        line("11,16 53,16", "1.75"),
+        dot("32", "16", "2.6"),
+        line("32,16 32,24", "1.75"),
+        ["polygon", { points: "32.00,30.00 29.00,23.50 35.00,23.50", fill: ink }],
+      ],
+    };
+    const shapes = (nodes: readonly SvgNode[]): Shape[] => nodes.flatMap((node) => [[node.tag, node.attrs] as Shape, ...shapes(node.children as SvgNode[])]);
+    expect(Object.keys(expected)).toEqual(NEW_NAMES);
+    for (const name of NEW_NAMES) {
+      const drawn = shapes(eipIcon({ name, x: 0, y: 0 }).body[0].children as SvgNode[]);
+      expect(drawn, name).toEqual(expected[name]);
+      for (const [tag, attrs] of drawn) {
+        if (tag === "g") continue;
+        const half = attrs.stroke === undefined ? 0 : Number(attrs["stroke-width"]) / 2;
+        const [x0, y0, x1, y1] = bounds(tag, attrs);
+        expect(x0 - half >= 0 && y0 - half >= 0 && x1 + half <= 64 && y1 + half <= 40, `${name} ${tag} ${JSON.stringify(attrs)}`).toBe(true);
+      }
+    }
+  });
+
+  test("A new icon on a name tag", () => {
+    const drawn = JSON.stringify(nameTag({ hangX: 0, hangY: 0, cx: 0, top: 20, icon: "wire-tap" }));
+    expect(drawn).toContain("32.00,30.00 29.00,23.50 35.00,23.50");
+  });
+
   test("Placed without the outline", () => {
     expect(eipIcon({ name: "splitter", x: 10, y: 20, scale: 0.66 }).body[0].attrs).toEqual({ transform: "translate(10 20) scale(0.66)", stroke: "none" });
   });
@@ -86,13 +214,13 @@ const found = (icons: readonly { name: string; nodes: readonly SvgNode[] }[]) =>
 
 describe("EIP icons without offset shadows", () => {
   test("No offset shadow", () => {
-    expect(EIP_ICONS).toHaveLength(27);
+    expect(EIP_ICONS).toHaveLength(34);
     expect(found(EIP_ICONS)).toEqual({});
   });
 
   test("Every face kept", () => {
-    // `recipient-list` is newer than the frozen 0.14.1 data.
-    const kept = EIP_ICONS.filter(({ name }) => name !== "recipient-list");
+    // `recipient-list` and the seven of change seven-eip-icons are newer than the frozen 0.14.1 data.
+    const kept = EIP_ICONS.filter(({ name }) => name !== "recipient-list" && !NEW_NAMES.includes(name));
     expect(kept.map(({ name }) => name)).toEqual(frozenIcons.map(({ name }) => name));
     kept.forEach((icon, index) => {
       const before = frozenIcons[index];
