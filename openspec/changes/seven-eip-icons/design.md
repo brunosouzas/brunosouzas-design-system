@@ -1,0 +1,26 @@
+# Design: seven-eip-icons
+
+Same box (64 x 40), weights and colours as the other icons. Nodes are listed in paint order. "Face" is the component
+rect `x 6 y 4 52 x 30 rx 3`, `color.state.healthy`, ink 2. "App" is a rect `color.state.transitional`, ink 1.75,
+round joins. "Cylinder (cx, top, bottom, rx, ry)" is the path `M(cx-rx),top V bottom A rx,ry 0 0 0 (cx+rx),bottom
+V top Z` in `illustration.iconLine`, ink 1.75, then the ellipse (cx, top) rx, ry in white, ink 1.75 (as
+`guaranteed-delivery`). "Thick arrow (path, head)" is the channel arrow of the other icons: a group with the path
+stroked ink 5.6 (butt) and the head polygon ink-filled and ink-stroked 3, then a group with the path stroked
+`illustration.iconLine` 2.6 and the head in `iconLine`. Lines are polylines, ink, round caps and joins, no fill.
+
+| Icon | Nodes |
+|---|---|
+| `control-bus` | rect `14,5 36 x 29 rx 4` iconLine, ink 2; rect `18,9 23 x 21 rx 2` ink; polyline `20,23 23,23 26,13 29,26 32,16 34.5,23 39,23` stroked `color.state.healthy` 1.6, round; circles (45.5, 23) and (45.5, 29) r 1.7, ink |
+| `file-transfer` | App `2,6 11 x 28`; App `51,6 11 x 28`; thick arrow `M13,19.5 H17`, head `22.5,19.5 17,22.91 17,16.09`; thick arrow `M40,19.5 H44.5`, head `50,19.5 44.5,22.91 44.5,16.09`; path `M24,9 H40 V30 Q36,27 32,30 Q28,33 24,30 Z` white, ink 1.75; lines `27,14.5 37,14.5`, `27,19.5 37,19.5`, `27,24.5 37,24.5` (1.5) |
+| `message-history` | lines (1.5) `19.5,10 19.5,34.5`, `19.5,13.5 30.5,13.5`, `19.5,25 30.5,25`, `19.5,34.5 30.5,34.5`; circle (19.5, 6) r 4, iconLine, ink 1.75; rect `30.5,8 18 x 11` transitional, ink 1.5; line `30.5,8 39.5,14.5 48.5,8` (1.5); rect `30.5,21.5 7 x 7` healthy, ink 1.5; rect `30.5,31 7 x 7` caller, ink 1.5 |
+| `message-store` | Face; cylinder (32, 11, 27, 10, 3.6) |
+| `remote-procedure-invocation` | App `3,6 12 x 28`; App `49,6 12 x 28`; thick arrow `M15,13 H40`, head `48,13 40,17.8 40,8.2`; thick arrow `M24,27 H49`, head `16,27 24,22.2 24,31.8` |
+| `shared-database` | for the paths `M11,13 V18 H53 V13` and `M32,13 V25`: each stroked ink 4.6, then both stroked iconLine 2.4, round joins, butt caps; App `3,2 16 x 11`, `24,2 16 x 11`, `45,2 16 x 11`; cylinder (32, 26, 35, 8, 2.8) |
+| `wire-tap` | Face; line `11,16 53,16` (1.75); circle (32, 16) r 2.6 ink; line `32,16 32,24` (1.75); polygon `32.00,30.00 29.00,23.50 35.00,23.50` ink |
+
+Titles are the pattern names (`Control Bus`, `File Transfer`, `Message History`, `Message Store`,
+`Remote Procedure Invocation`, `Shared Database`, `Wire Tap`). Each description is `Icon of the <Title> pattern:
+<what it draws>.` then the credit sentence of the other icons; `message-history`'s says the book has no icon for the
+pattern, so this is drawn from its sketch.
+
+The geometry may be tuned from the owner's renders; the tests pin the final values.
