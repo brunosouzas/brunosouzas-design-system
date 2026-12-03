@@ -482,7 +482,7 @@ The library SHALL hold `UI_ICONS`, the seven icons of `stackledger-map-and-link-
 - **THEN** each call throws a `RangeError` naming `name` or `colour`
 
 ### Requirement: Link icons as data
-The library SHALL hold `LINK_ICONS`, six stickers: the four of `stackledger-map-and-link-pieces` design §6 (`github`, `linkedin`, `email`, `website`), `stackledger` (the product's mark) and `brunosouzas` (the brand symbol). `linkIcon({ icon, x, y, size, surface })` SHALL draw one in a group `translate(x y) scale(size / 46)`: the face rect, white with its outline and no frame behind it, then the glyph. `size` defaults to 46. The `github` description credits Font Awesome and CC BY 4.0.
+The library SHALL hold `LINK_ICONS`, seven stickers: the four of `stackledger-map-and-link-pieces` design §6 (`github`, `linkedin`, `email`, `website`), `stackledger`, `brunosouzas` and `tenavu` (the family marks). `linkIcon({ icon, x, y, size, surface })` SHALL draw one in a group `translate(x y) scale(size / 46)`: the face rect, white with its outline and no frame behind it, then the glyph. `size` defaults to 46. The `github` description credits Font Awesome and CC BY 4.0.
 
 #### Scenario: GitHub on light
 - **WHEN** `linkIcon({ icon: "github", x: 0, y: 0 })` is called
@@ -494,11 +494,11 @@ The library SHALL hold `LINK_ICONS`, six stickers: the four of `stackledger-map-
 
 #### Scenario: Unknown icon
 - **WHEN** `linkIcon` gets `icon: "x"`, or no `icon`
-- **THEN** each call throws a `RangeError` naming `icon`, the first listing `github, linkedin, email, website, stackledger, brunosouzas`
+- **THEN** each call throws a `RangeError` naming `icon`, the first listing `github, linkedin, email, website, stackledger, brunosouzas, tenavu`
 
 #### Scenario: Link icon list
 - **WHEN** `LINK_ICON_NAMES` is read
-- **THEN** it is `github`, `linkedin`, `email`, `website`, `stackledger`, `brunosouzas`, in that order, and every entry of `LINK_ICONS` has a non-empty English `title` and `description`
+- **THEN** it is `github`, `linkedin`, `email`, `website`, `stackledger`, `brunosouzas`, `tenavu`, in that order, and every entry of `LINK_ICONS` has a non-empty English `title` and `description`
 
 ### Requirement: Icons hold no link, style or script
 Every `uiIcon` and `linkIcon` tree, on both surfaces, SHALL use only the node contract's tags, hold no attribute named `href`, `xlink:href`, `style` or starting with `on`, and no attribute value or text containing `url(` or `://`. So a consumer can wrap it in a standalone SVG and ship it under a strict content policy.
@@ -1309,7 +1309,7 @@ Every shape `emote` draws, on either surface, SHALL carry its own `stroke` or si
 - **THEN** it prints a line naming `--surface` and `blue`, then `usage: npm run pieces:sheet -- --out <file.svg> [--surface light|dark]`, exits 1, and `dark.svg` does not exist
 
 ### Requirement: V2 palette of every piece
-Each of the 67 pieces drawn with its defaults, on `light` and on `dark` when it takes `surface` and once otherwise, SHALL use as `fill` and `stroke` only `none` or the value (hex, not path) of a `brand.*` token but `stackledgerAccent`, a `surface.*` token, a default track ring (`coverBackground.track*.ring`), `color.white`, `color.ink`, `color.ring`, `color.panel`, an `illustration.*` token or `cast.eyes`; a `color.state.*` value only where "State colours that keep a meaning" names it.
+Each of the 67 pieces drawn with its defaults, on `light` and on `dark` when it takes `surface` and once otherwise, SHALL use as `fill` and `stroke` only `none` or the value of a `brand.*` token but the product accents (`stackledgerAccent`, `tenavuAccent`), a `surface.*` token, a default track ring, `color.white`, `color.ink`, `color.ring`, `color.panel`, an `illustration.*` token or `cast.eyes`; a `color.state.*` value only where "State colours that keep a meaning" names it.
 
 #### Scenario: Every piece in the v2 palette
 - **WHEN** the test walks every node of each piece's required-only call of the catalogue test (`REQUIRED_ONLY`), with every required colour parameter (`rail.nodes`, `lineBadge.fill`, `pipe.fill`, `zone.fill`, `phaseBand.fill`) set to `illustration.accent`, `emote` drawn once per kind, `categoryIcon` drawn once per category, plus a `sheet` with a `tail` check, a `serverStack` with `failing: 1`, a `visor` holding a sheet with a `question` row and a `tail` check, facing right and facing left, and, on both surfaces and facing both ways, a `balao` speaking, a `balao` holding a stamp, a `chaves` typing, pointing, and holding a sheet with a `question` row and a `tail` check
@@ -1328,8 +1328,8 @@ Each of the 67 pieces drawn with its defaults, on `light` and on `dark` when it 
 - **THEN** it reports `pill` and `#E0ABC0`, while every `categoryIcon` call passes
 
 #### Scenario: The product accent is caught
-- **WHEN** the palette check is given a `pill` tree filled `#3B5BDB` (`brand.light.stackledgerAccent`)
-- **THEN** it reports `pill` and `#3B5BDB`: a product's accent is drawn only where a spec names it
+- **WHEN** the palette check is given a `pill` tree filled `#3B5BDB` (`brand.light.stackledgerAccent`), then one filled `#0B6E75` (`brand.light.tenavuAccent`)
+- **THEN** it reports each: a product's accent is drawn only where a call or a spec names its product
 
 ### Requirement: State colours that keep a meaning
 A `color.state.*` value SHALL appear in the output of "V2 palette of every piece" only where it means a state: `checkBadge`'s disc and a `tail` check on a `sheet` or on the sheet Visor or Chaves holds (done), `stamp`'s face, also the stamp Balão holds (approved), `serverStack`'s failing light, the emotes `problem`, `refused` (failure) and `worked` (done), `renewalRing`'s inner band (renewal due), an owned `licenceMark`, and `eipIcon` and `nameTag`'s icon ("Icon colours").
@@ -1368,19 +1368,19 @@ A `color.state.*` value SHALL appear in the output of "V2 palette of every piece
 - **THEN** each call throws a `RangeError` naming `lines`, `lines`, `lines[0]`, `size`, `size`, `anchor` and `surface` in turn
 
 ### Requirement: The stackledger link icon
-`linkIcon` with `icon: "stackledger"` SHALL draw, after the face, `ledgerMark`'s bent line in `illustration.accent` and its two stations, white with ink outlines, mapped from the mark's 32-unit page onto the 38-unit face (x 1.1875, then +2), every shape inside the face. Its title is `stackledger` and its description `stackledger icon: the product's mark, a bent line through two stations.`
+`linkIcon` with `icon: "stackledger"` SHALL draw, after the face, one group `translate(5.16 5.12) scale(0.875)` holding the stackledger mark's `s` and moon exactly as `symbol` draws them on the light surface, on both surfaces, every shape inside the face. Its title is `stackledger` and its description `stackledger icon: the product's mark, an s with the family's moon.`
 
 #### Scenario: stackledger on light
 - **WHEN** `linkIcon({ icon: "stackledger", x: 0, y: 0 })` is called
-- **THEN** its group holds, in order, the face rect (2, 2) 38 × 38 radius 9 fill `#FFFFFF` stroke `#121212` at 2.5, the path `M10.3 29.3 L18.6 21 L31.7 21` stroked `#E04E17` at 5.3 (the mark's 4.5 scaled, rounded) with round caps and joins and no fill, then the circles (18.6, 21) r 4.75 and (31.7, 21) r 3.1, filled `#FFFFFF` and stroked `#121212` at the family's 2.5 and 2, and nothing else
+- **THEN** its group holds, in order, the face rect (2, 2) 38 × 38 radius 9 fill `#FFFFFF` stroke `#121212` at 2.5 and the group, whose children equal those of `symbol({ x: 0, y: 0, brand: "stackledger" })`'s group, and nothing else
 
 #### Scenario: stackledger on dark
 - **WHEN** `linkIcon({ icon: "stackledger", x: 0, y: 0, surface: "dark" })` is called
-- **THEN** only the face rect's stroke differs from the light call, `#ADA79D`; the line stays `#E04E17` and the stations stay stroked `#121212`
+- **THEN** only the face rect's stroke differs from the light call, `#ADA79D`; the `s` stays `#3B5BDB` and the moon `#E04E17`
 
 #### Scenario: Glyph inside the face
-- **WHEN** the test computes the box of each glyph shape of the stackledger icon, widened by half its stroke width (the line's round caps included)
-- **THEN** every box lies within 2 to 40 on both axes (the glyph spans x 7.65 to 35.8, y 15 to 31.95)
+- **WHEN** the test computes the box of each glyph shape through the group's transform, widened by half its stroke width
+- **THEN** every box lies within 2 to 40 on both axes, and the glyph's centre is within 0.01 of (21, 21)
 
 #### Scenario: Same size as the other link icons
 - **WHEN** `linkIcon({ icon: "stackledger", x: 10, y: 20, size: 28 })` is called
@@ -1388,7 +1388,7 @@ A `color.state.*` value SHALL appear in the output of "V2 palette of every piece
 
 #### Scenario: stackledger in an icon spec
 - **WHEN** an icon spec holds `{ "piece": "linkIcon", "icon": "stackledger" }` with a title and a description
-- **THEN** the command writes a 46 x 46 SVG holding the icon, and the palette check passes it on both surfaces
+- **THEN** the command writes a 46 x 46 SVG holding the icon, and the palette check, admitting `brand.light.stackledgerAccent` for this icon, passes it on both surfaces
 
 ### Requirement: The brunosouzas link icon
 `linkIcon` with `icon: "brunosouzas"` SHALL draw, after the face, one group `translate(5.56 6.52) scale(0.875)` holding the brand symbol's three shapes exactly as `symbol` draws them on the light surface (`brand.light.text` haste and ring, `brand.light.accent` moon), on both surfaces, every shape inside the face. Its title is `brunosouzas.com` and its description `brunosouzas.com icon: the brand symbol, a b with a moon.`
@@ -1889,3 +1889,44 @@ Every `queueNode` call valid in 0.14.1 SHALL draw the same tree and the same `to
 - **GIVEN** the same fixture
 - **WHEN** each call is made with `height: 47` unless the call sets its own `height`
 - **THEN** exactly the 4 calls without `height` differ from their pinned tree
+
+### Requirement: The tenavu link icon
+`linkIcon` with `icon: "tenavu"` SHALL draw, after the face, one group `translate(5.47 6.52) scale(0.875)` holding the tenavu mark's `t` and moon exactly as `symbol` draws them on the light surface, on both surfaces, every shape inside the face. It takes no sign. Its title is `tenavu` and its description `tenavu icon: the product's mark, a t with the family's moon.`
+
+#### Scenario: tenavu on both surfaces
+- **WHEN** `linkIcon({ icon: "tenavu", x: 0, y: 0 })` is called, then with `surface: "dark"`
+- **THEN** each group holds the face rect and a group with that transform whose children equal those of `symbol({ x: 0, y: 0, brand: "tenavu" })`'s group, and only the face rect's stroke differs, `#121212` then `#ADA79D`
+
+#### Scenario: tenavu inside the face
+- **WHEN** the test computes the box of each glyph shape through the group's transform, widened by half its stroke width
+- **THEN** every box lies within 2 to 40 on both axes, and the glyph's centre is within 0.01 of (21, 21)
+
+### Requirement: Brand family marks
+`symbol` SHALL take `brand`: `brunosouzas` (default), `tenavu` or `stackledger`. `tenavu` and `stackledger` draw, in one group with `stroke="none"` in the 32 × 32 box, the letter of `brand-family-marks` design §1 (`t`, `s`) stroked `brand.<surface>.tenavuAccent` or `stackledgerAccent`, then the moon circle (27.5, 9) r 2.8 filled `brand.<surface>.accent`. A `brunosouzas` call draws the tree of 0.19.0.
+
+#### Scenario: The parent mark unchanged
+- **WHEN** `symbol` is called with and without `brand: "brunosouzas"`, on light, dark and scaled
+- **THEN** each tree equals the one 0.19.0 draws for the same call without `brand`
+
+#### Scenario: The tenavu mark
+- **WHEN** `symbol({ x: 0, y: 0, brand: "tenavu" })` is called
+- **THEN** its group has `stroke="none"` and holds the stem-and-foot path at width 5.5 and the bar path at 4.6, both stroked `#0B6E75` with round caps and no fill, then the moon filled `#E04E17`, and nothing else
+
+#### Scenario: The stackledger mark on dark
+- **WHEN** `symbol({ x: 0, y: 0, brand: "stackledger", surface: "dark" })` is called
+- **THEN** its group holds the `s` path at width 4.6 stroked `#7D8CFF`, then the moon filled `#FF7A45`
+
+#### Scenario: Unknown brand
+- **WHEN** `symbol` is called with `brand: "acme"`
+- **THEN** it throws a `RangeError` naming `brand` and listing the three brands
+
+### Requirement: Product signs
+`symbol` with `brand: "tenavu"` SHALL take an optional `sign` (`log`, `errors`, `audit`, `contract`), drawn after the moon: the path of `brand-family-marks` design §2, stroked `brand.<surface>.accent` with round caps and joins and no fill, inside x 23.5 to 31.5 and y 20 to 30.1. The moon stays. `sign` with any other brand is refused.
+
+#### Scenario: A sign keeps the moon
+- **WHEN** `symbol` is called with `brand: "tenavu"` and each of the four signs
+- **THEN** each group holds the `t`, the moon, then that sign's path in `#E04E17`, and each sign's box, widened by half its stroke width, lies within x 23.5 to 31.5 and y 20 to 30.1, bounds included
+
+#### Scenario: A sign without tenavu
+- **WHEN** `symbol` is called with `sign: "log"` and no `brand`, or with `brand: "stackledger"`
+- **THEN** it throws a `RangeError` naming `sign`
