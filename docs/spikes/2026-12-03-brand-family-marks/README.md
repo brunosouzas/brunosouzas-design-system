@@ -11,3 +11,5 @@ Drawn by the built code from the specs in `specs/` (`npm run cover`), turned int
 | `tenavu-banner-light.png`, `tenavu-banner-dark.png` | the README banner |
 | `tenavu-<product>-avatar.svg` | a connector's `icon/icon.svg` |
 | `tenavu-favicon.svg`, `-32.png`, `-16.png`, `tenavu-touch-icon-180.png` | favicons |
+
+The two sheets are pages of these files captured with headless Chrome; `sheet.png` also shows `linkIcon` `tenavu` and `stackledger` on both surfaces.

@@ -758,12 +758,17 @@ describe("Brand family marks in a spec", () => {
   });
 
   test("Social size", async () => {
-    const svg = await svgOf(framed("social", { pieces: [{ ...mark, brand: "tenavu" }, headline] }));
+    const spec = framed("social", { pieces: [{ ...mark, brand: "tenavu" }, headline] });
+    const svg = await svgOf(spec);
     expect(rootOf(svg)).toContain('width="1280" height="640" viewBox="0 0 1280 640"');
     expect(svg).toContain('<g transform="translate(100 100) scale(4)" stroke="none">');
-    const outlined = svg.indexOf('<g stroke="#121212" stroke-width="4"');
-    expect(outlined).toBeGreaterThan(0);
-    expect(svg.indexOf("tenavu</text>")).toBeGreaterThan(svg.indexOf("</g>", outlined));
+    // The headline's words have no ancestor carrying a stroke.
+    const strokedAbove = (node: SvgNode, stroked = false): boolean[] =>
+      node.children.flatMap((child) => (typeof child === "string" ? (child === "tenavu" ? [stroked] : []) : strokedAbove(child, stroked || child.attrs.stroke !== undefined)));
+    // The title names tenavu too: both it and the headline's line stay unstroked.
+    const found = strokedAbove(coverTree(spec as CoverSpec));
+    expect(found.length).toBeGreaterThan(0);
+    expect(found).not.toContain(true);
   });
 
   test("Social without a background", async () => {
@@ -775,7 +780,10 @@ describe("Brand family marks in a spec", () => {
 
   test("Dark banner", async () => {
     const svg = await svgOf(framed("banner", { background: "neutralDark", pieces: [{ ...mark, brand: "tenavu", surface: "dark" }, { ...headline, surface: "dark" }] }));
-    for (const colour of ["#121110", "#1D1C1A", "#55C2C9", "#F1EEE8"]) expect(svg).toContain(colour);
+    expect(svg).toMatch(/<rect width="1200" height="420" rx="[\d.]+" fill="#121110"\/>/);
+    expect(svg).toMatch(/<g fill="none" stroke="#1D1C1A"/);
+    expect(svg).toContain('<path d="M11.5 5.75 V21.5 Q11.5 27.35 17.4 27.35 H18.6" fill="none" stroke="#55C2C9"');
+    expect(svg).toMatch(/fill="#F1EEE8"[^>]*>\s*(<[^>]*>\s*)*tenavu<\/text>/);
   });
 
   test("Dark ground refused", async () => {

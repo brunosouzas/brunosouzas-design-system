@@ -418,7 +418,8 @@ const validateResolved = (spec: Record<string, unknown>): { problems: Problem[];
     } else if (typeof spec[key] !== "string" || spec[key].trim() === "") out.push({ path: key, message: "expected a non-empty string" });
   }
 
-  checkBrand(spec, format, out);
+  // An unknown format is already reported; its brand keys are not judged as a cover's.
+  if (spec.format === undefined || format === spec.format) checkBrand(spec, format, out);
 
   if (format === "icon") {
     // signature too since 0.7.0 (0.6.x accepted it and drew nothing).

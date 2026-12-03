@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="92" viewBox="0 0 92 92" role="img" aria-labelledby="tenavu-link-icon-dark-title tenavu-link-icon-dark-desc" font-family="'Source Sans 3', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title id="tenavu-link-icon-dark-title">tenavu</title>
+  <desc id="tenavu-link-icon-dark-desc">tenavu link icon on the dark page.</desc>
+  <g transform="translate(0 0) scale(2)" stroke="none">
+    <rect x="2" y="2" width="38" height="38" rx="9" fill="#FFFFFF" stroke="#ADA79D" stroke-width="2.5"/>
+    <g transform="translate(5.47 6.52) scale(0.875)">
+      <path d="M11.5 5.75 V21.5 Q11.5 27.35 17.4 27.35 H18.6" fill="none" stroke="#0B6E75" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M7.5 13.2 H18" fill="none" stroke="#0B6E75" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="27.5" cy="9" r="2.8" fill="#E04E17"/>
+    </g>
+  </g>
+</svg>

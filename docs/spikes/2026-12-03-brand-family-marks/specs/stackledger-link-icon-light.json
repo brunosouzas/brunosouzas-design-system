@@ -1,0 +1,7 @@
+{
+  "id": "stackledger-link-icon-light",
+  "title": "stackledger",
+  "description": "stackledger link icon on the light page.",
+  "format": "icon",
+  "pieces": [{ "piece": "linkIcon", "icon": "stackledger", "size": 92, "surface": "light" }]
+}

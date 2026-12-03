@@ -209,8 +209,10 @@ describe("Link icons as data", () => {
       expect(productGlyph(name).attrs).toEqual({ transform });
       expect(productGlyph(name).children).toEqual(markShapes(name));
       const dark = linkIcon({ icon: name, x: 0, y: 0, surface: "dark" }).body[0].children as SvgNode[];
-      expect(dark[0].attrs.stroke).toBe("#ADA79D");
+      expect(dark[0].attrs).toEqual({ ...(light.children as SvgNode[])[0].attrs, stroke: "#ADA79D" });
       expect(dark[1]).toEqual(productGlyph(name));
+      const mine = LINK_ICONS.find((icon) => icon.name === name)!;
+      expect([mine.title, mine.description]).toEqual([name, name === "tenavu" ? "tenavu icon: the product's mark, a t with the family's moon." : "stackledger icon: the product's mark, an s with the family's moon."]);
     });
 
     test(name === "tenavu" ? "tenavu inside the face" : "Glyph inside the face", () => {

@@ -1,0 +1,7 @@
+{
+  "id": "tenavu-link-icon-light",
+  "title": "tenavu",
+  "description": "tenavu link icon on the light page.",
+  "format": "icon",
+  "pieces": [{ "piece": "linkIcon", "icon": "tenavu", "size": 92, "surface": "light" }]
+}

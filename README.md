@@ -336,7 +336,7 @@ The marks under brunosouzas are one family ([ADR 0013](docs/adr/0013-one-brand-f
 
 ### Titles
 
-`headline({ x, y, lines, size, anchor, surface })` writes a title of one to four `lines` in Source Serif 4 Bold (`font.serif`), the first baseline at (`x`, `y`), the next ones 1.1 × `size` lower; `size` is an integer from 24 to 160 (default 64), `anchor` is `start` (default), `middle` or `end`, and the colour is `brand.<surface>.text`. It draws only words (`text`), so a cover, banner, LinkedIn card, og or diagram spec writes it outside the outlined group, and the written image embeds the serif subset. With `text` tables, `"lines": "@slogan"` takes a line array per language. `test/fixtures/covers/og-headline.json` is brunosouzas.com's default share image.
+`headline({ x, y, lines, size, anchor, surface })` writes a title of one to four `lines` in Source Serif 4 Bold (`font.serif`), the first baseline at (`x`, `y`), the next ones 1.1 × `size` lower; `size` is an integer from 24 to 160 (default 64), `anchor` is `start` (default), `middle` or `end`, and the colour is `brand.<surface>.text`. It draws only words (`text`), so a cover, banner, LinkedIn card, og, social or diagram spec writes it outside the outlined group, and the written image embeds the serif subset. With `text` tables, `"lines": "@slogan"` takes a line array per language. `test/fixtures/covers/og-headline.json` is brunosouzas.com's default share image.
 
 ### A new piece
 
@@ -366,8 +366,8 @@ const github = toSvg(el("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "
 |---|---|
 | `symbol` `brand`, `sign` | the product marks `tenavu` and `stackledger`, and tenavu's product signs |
 | `favicon`, `avatar` `brand` (`avatar` also `sign`) | a product's mark on its cream tile |
-| `social` format | 1280x640, a repository's social preview |
-| `neutralDark` background | a dark banner |
+| `social` format | 1280x640, a repository's social preview; `FORMATS` has ten names |
+| `neutralDark` background | a dark banner; a background error message now lists it |
 | `brand.<theme>.tenavuAccent` | `#0B6E75`, `#55C2C9`; a check of the exact list of brand roles or of cover backgrounds must add the new names |
 | `linkIcon` `tenavu` | new; `LINK_ICON_NAMES` ends with it |
 | `linkIcon` `stackledger` | now the family `s` with the moon, with a new description; `ledgerMark` is unchanged |
