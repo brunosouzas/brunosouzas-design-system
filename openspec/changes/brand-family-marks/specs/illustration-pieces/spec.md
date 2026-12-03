@@ -1,5 +1,16 @@
 ## ADDED Requirements
 
+### Requirement: The tenavu link icon
+`linkIcon` with `icon: "tenavu"` SHALL draw, after the face, one group `translate(5.47 6.52) scale(0.875)` holding the tenavu mark's `t` and moon exactly as `symbol` draws them on the light surface, on both surfaces, every shape inside the face. It takes no sign. Its title is `tenavu` and its description `tenavu icon: the product's mark, a t with the family's moon.`
+
+#### Scenario: tenavu on both surfaces
+- **WHEN** `linkIcon({ icon: "tenavu", x: 0, y: 0 })` is called, then with `surface: "dark"`
+- **THEN** each group holds the face rect and a group with that transform whose children equal those of `symbol({ x: 0, y: 0, brand: "tenavu" })`'s group, and only the face rect's stroke differs, `#121212` then `#ADA79D`
+
+#### Scenario: tenavu inside the face
+- **WHEN** the test computes the box of each glyph shape through the group's transform, widened by half its stroke width
+- **THEN** every box lies within 2 to 40 on both axes, and the glyph's centre is within 0.01 of (21, 21)
+
 ### Requirement: Brand family marks
 `symbol` SHALL take `brand`: `brunosouzas` (default), `tenavu` or `stackledger`. `tenavu` and `stackledger` draw, in one group with `stroke="none"` in the 32 × 32 box, the letter of `brand-family-marks` design §1 (`t`, `s`) stroked `brand.<surface>.tenavuAccent` or `stackledgerAccent`, then the moon circle (27.5, 9) r 2.8 filled `brand.<surface>.accent`. A `brunosouzas` call draws the tree of 0.19.0.
 
@@ -31,6 +42,25 @@
 - **THEN** it throws a `RangeError` naming `sign`
 
 ## MODIFIED Requirements
+
+### Requirement: Link icons as data
+The library SHALL hold `LINK_ICONS`, seven stickers: the four of `stackledger-map-and-link-pieces` design §6 (`github`, `linkedin`, `email`, `website`), `stackledger`, `brunosouzas` and `tenavu` (the family marks). `linkIcon({ icon, x, y, size, surface })` SHALL draw one in a group `translate(x y) scale(size / 46)`: the face rect, white with its outline and no frame behind it, then the glyph. `size` defaults to 46. The `github` description credits Font Awesome and CC BY 4.0.
+
+#### Scenario: GitHub on light
+- **WHEN** `linkIcon({ icon: "github", x: 0, y: 0 })` is called
+- **THEN** its group has transform `translate(0 0) scale(1)` and holds first the face rect (2, 2) 38 × 38 radius 9 fill `#FFFFFF` stroke `#121212` at 2.5, then a group `translate(9.5 9) scale(0.0455)` with the path of brunosouzas.com `social-github.svg` (`e29b3dd`)
+
+#### Scenario: Dark frame
+- **WHEN** `linkIcon({ icon: "email", x: 0, y: 0, surface: "dark" })` is called
+- **THEN** its group starts with the face rect (2, 2) 38 × 38 radius 9 filled `#FFFFFF` and stroked `#ADA79D`, with no frame rect before it
+
+#### Scenario: Unknown icon
+- **WHEN** `linkIcon` gets `icon: "x"`, or no `icon`
+- **THEN** each call throws a `RangeError` naming `icon`, the first listing `github, linkedin, email, website, stackledger, brunosouzas, tenavu`
+
+#### Scenario: Link icon list
+- **WHEN** `LINK_ICON_NAMES` is read
+- **THEN** it is `github`, `linkedin`, `email`, `website`, `stackledger`, `brunosouzas`, `tenavu`, in that order, and every entry of `LINK_ICONS` has a non-empty English `title` and `description`
 
 ### Requirement: The stackledger link icon
 `linkIcon` with `icon: "stackledger"` SHALL draw, after the face, one group `translate(5.16 5.12) scale(0.875)` holding the stackledger mark's `s` and moon exactly as `symbol` draws them on the light surface, on both surfaces, every shape inside the face. Its title is `stackledger` and its description `stackledger icon: the product's mark, an s with the family's moon.`

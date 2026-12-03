@@ -57,7 +57,10 @@ The favicon holds the same `symbol({ x: 3, y: 3, brand })` call.
   (black on black), and no other format has a dark use yet. The frame's ink outline does not show on it; a dark banner
   holds the product mark (no outline) and a `headline` (outside the outlined group). The ADR records the limit.
 
-## 5. The stackledger link icon
+## 5. The product link icons
 
 The face as before, then one group `translate(5.16 5.12) scale(0.875)` holding the family `s` and the moon on the
 light surface (the face is white on both), centred as the `brunosouzas` glyph is.
+
+`tenavu` is the same face and a group `translate(5.47 6.52) scale(0.875)` with the family `t` and moon, no sign; it
+goes last in `LINK_ICON_NAMES`, so no index changes.

@@ -21,6 +21,7 @@ release must hold every format that export needs.
   Without `brand`, their output is byte-identical to 0.19.0's.
 - `linkIcon` `stackledger` becomes the family `s` (its drawing, description and published appearance change).
   `ledgerMark` stays, for maps and diagrams.
+- `linkIcon` gains `tenavu`, the same family mark (asked by the owner when approving the proposal, 2026-12-03).
 - Two things SW-297 needs and the package lacks: a `social` format (1280×640, a repository's social preview) and a
   `neutralDark` cover background (the dark README banner).
 
@@ -45,7 +46,7 @@ none
 ## Out of scope
 
 - The characters, one per tenavu product (SW-303), and any change to Sinal.
-- The exported files themselves (SW-297), the stackledger favicon swap (SW-304) and the consumers (atelier, SW-274).
+- Versioning the exported files (SW-297; the owner's PNGs for GitHub are delivered with the renders), the stackledger favicon swap (SW-304) and the consumers (atelier, SW-274).
 - A product mark in `signature`, `linkedin-banner` or `brandNotationIcon`.
 - A PNG command in the package: PNGs still come from `npm run png` in this repository.
 - A trademark notice.
