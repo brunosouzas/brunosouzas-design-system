@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.20.0](https://github.com/brunosouzas/signwright/compare/v0.19.0...v0.20.0) (2026-12-03)
+
+
+### Features
+
+* brand family marks for tenavu and stackledger (SW-282) ([#68](https://github.com/brunosouzas/signwright/issues/68)) ([4c9b6dc](https://github.com/brunosouzas/signwright/commit/4c9b6dcf05f36b47470bdf38073cc147b3bf4f4e))
+* seven EIP icons from the book (SW-280) ([#69](https://github.com/brunosouzas/signwright/issues/69)) ([c62c1ec](https://github.com/brunosouzas/signwright/commit/c62c1ecbb85ad62bf28a57dd92be553cf602edea))
+
 ## [0.19.0](https://github.com/brunosouzas/signwright/compare/v0.18.0...v0.19.0) (2026-12-01)
 
 
