@@ -24,7 +24,7 @@
 
 #### Scenario: A sign keeps the moon
 - **WHEN** `symbol` is called with `brand: "tenavu"` and each of the four signs
-- **THEN** each group holds the `t`, the moon, then that sign's path in `#E04E17`, and each sign's box, widened by half its stroke width, lies within x 23.5 to 31.5 and y 20 to 30.1
+- **THEN** each group holds the `t`, the moon, then that sign's path in `#E04E17`, and each sign's box, widened by half its stroke width, lies within x 23.5 to 31.5 and y 20 to 30.1, bounds included
 
 #### Scenario: A sign without tenavu
 - **WHEN** `symbol` is called with `sign: "log"` and no `brand`, or with `brand: "stackledger"`
@@ -45,7 +45,7 @@
 
 #### Scenario: Glyph inside the face
 - **WHEN** the test computes the box of each glyph shape through the group's transform, widened by half its stroke width
-- **THEN** every box lies within 2 to 40 on both axes
+- **THEN** every box lies within 2 to 40 on both axes, and the glyph's centre is within 0.01 of (21, 21)
 
 #### Scenario: Same size as the other link icons
 - **WHEN** `linkIcon({ icon: "stackledger", x: 10, y: 20, size: 28 })` is called

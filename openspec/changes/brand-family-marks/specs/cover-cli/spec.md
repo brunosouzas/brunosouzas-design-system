@@ -16,7 +16,7 @@ A `favicon` or `avatar` spec SHALL accept `brand` (`brunosouzas`, `tenavu`, `sta
 - **THEN** both avatars equal `test/fixtures/covers/avatar-0.9.1.svg` byte for byte, and both favicons equal the favicon 0.19.0 writes
 
 #### Scenario: Brand refused
-- **WHEN** an `og` spec has `brand: "tenavu"`, or an avatar spec `brand: "acme"`, or a product avatar or favicon a `background`
+- **WHEN** an `og` spec has `brand: "tenavu"`, or an avatar spec `brand: "acme"`, or a product avatar (any value, `pink` or `neutralDark` included) or favicon a `background`
 - **THEN** it reports `brand: not used by the og format`, or `brand: expected one of brunosouzas, tenavu, stackledger, found "acme"`, or `background: a product's tile is always cream`, or, on a favicon, `background: not used by the favicon format`; nothing is written
 
 ### Requirement: Product sign on an avatar
@@ -31,8 +31,8 @@ An `avatar` spec with `brand: "tenavu"` SHALL accept `sign` (`log`, `errors`, `a
 - **THEN** each run reports, in turn, `sign: not used by the favicon format`, `sign: only the tenavu mark takes a sign`, `sign: expected one of log, errors, audit, contract, found "x"`, and writes nothing
 
 #### Scenario: Format refusal wins
-- **WHEN** an `og` spec has `brand: "acme"` and `sign: "log"`
-- **THEN** only `brand: not used by the og format` and `sign: not used by the og format` are reported for those keys
+- **WHEN** an `og` spec has `brand: "acme"` and `sign: "log"`, then a cover spec holds a `symbol` piece with `brand: "stackledger"` and `sign: "log"`
+- **THEN** only `brand: not used by the og format` and `sign: not used by the og format` are reported for those keys, then `pieces[0].sign: only the tenavu mark takes a sign`, with nothing written
 
 ### Requirement: Social preview format
 `format: "social"` SHALL write a 1280 × 640 image (`viewBox="0 0 1280 640"`), a repository's social preview, with the keys, layers and rules of an `og` image: `background`, `rings`, `pieces`, `custom`, `customAt`, `text` and `signature`, without rounded corners; `height` is refused.

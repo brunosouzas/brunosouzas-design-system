@@ -11,7 +11,8 @@ release must hold every format that export needs.
 
 ## What Changes
 
-- An ADR records the family rule; it amends ADR 0007 (stackledger has no parent reference), for marks only.
+- An ADR records the family rule; it amends ADR 0007 (stackledger has no parent reference), for marks only, and ADR 0009 (one accent): a product
+  mark draws its own colour and the parent's moon.
 - A token `brand.<theme>.tenavuAccent`: light `#0B6E75`, dark `#55C2C9` (**the dark value is not approved yet**; the
   owner approves it from renders).
 - `symbol` takes `brand` (`brunosouzas`, the default, `tenavu`, `stackledger`) and, for tenavu, `sign` (`log`,
@@ -70,7 +71,7 @@ none
 
 ## Documentation
 
-- ADR 0013 and `docs/adr/README.md`; a note on ADR 0006 and ADR 0007's headers.
+- ADR 0013 and `docs/adr/README.md`; a note on the headers of ADR 0006, 0007 and 0009.
 - `README.md`: the brands and signs, the new format and background, an "Upgrading to 0.20.0" note.
 - `docs/architecture.md`: only if its module map names what changes.
 - `docs/roadmap.md`: row 13l, this change (0.20.0).

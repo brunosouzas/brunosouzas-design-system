@@ -22,7 +22,8 @@ recorded in the ADR.
 
 ## 2. Product signs
 
-Below the moon, in the moon's colour, inside x 23.5 to 31.5 and y 20 to 30.1. Round caps and joins, no fill.
+The rule that only `tenavu` takes a sign is a `relations` limit of the piece's definition, so a cover spec reports it
+with the piece's path. Below the moon, in the moon's colour, inside x 23.5 to 31.5 and y 20 to 30.1. Round caps and joins, no fill.
 
 | Sign | Path | Width |
 |---|---|---|
@@ -39,7 +40,8 @@ A product's tile is the mark with air around it: a 38-unit square holding the sy
 - `favicon`: 32 × 32, `viewBox="0 0 38 38"`, the tile with corner radius 7, no `<style>` (the same tile in both
   themes). It takes no sign: at 16 px only the letter and the moon read.
 - `avatar`: 500 × 500, `viewBox="0 0 500 500"`, a full square tile (platforms round it themselves) and the mark in a
-  group `scale(500 / 38) translate(3 3)`. No `background`: the family tile is cream.
+  group `scale(13.157894736842104)` (500 / 38) holding `symbol({ x: 3, y: 3, brand })`. No `background`: the family tile is cream, and any `background` value gets that one message.
+The favicon holds the same `symbol({ x: 3, y: 3, brand })` call.
 
 `brand: "brunosouzas"` and no `brand` keep today's trees.
 
