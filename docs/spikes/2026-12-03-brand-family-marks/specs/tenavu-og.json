@@ -1,0 +1,31 @@
+{
+  "id": "tenavu-og",
+  "title": "tenavu",
+  "description": "The tenavu mark beside the name tenavu.",
+  "format": "og",
+  "background": "neutral",
+  "rings": {
+    "cx": 1000,
+    "cy": 315
+  },
+  "pieces": [
+    {
+      "piece": "symbol",
+      "x": 220,
+      "y": 155,
+      "scale": 10,
+      "brand": "tenavu",
+      "surface": "light"
+    },
+    {
+      "piece": "headline",
+      "x": 570,
+      "y": 385,
+      "size": 160,
+      "lines": [
+        "tenavu"
+      ],
+      "surface": "light"
+    }
+  ]
+}

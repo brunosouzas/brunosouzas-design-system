@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="tenavu-banner-dark-title tenavu-banner-dark-desc" font-family="'Source Sans 3', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title id="tenavu-banner-dark-title">tenavu</title>
+  <desc id="tenavu-banner-dark-desc">The tenavu mark beside the name tenavu.</desc>
+  <style>@font-face{font-family:'Source Serif 4';font-weight:100 900;font-style:normal;src:url(data:font/ttf;base64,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) format('truetype')}</style>
+  <defs>
+    <clipPath id="tenavu-banner-dark-frame">
+      <rect width="1200" height="420" rx="20"/>
+    </clipPath>
+  </defs>
+  <rect width="1200" height="420" rx="20" fill="#121110"/>
+  <g clip-path="url(#tenavu-banner-dark-frame)">
+    <g fill="none" stroke="#1D1C1A" stroke-width="2">
+      <circle cx="960" cy="210" r="90"/>
+      <circle cx="960" cy="210" r="118"/>
+      <circle cx="960" cy="210" r="146"/>
+      <circle cx="960" cy="210" r="174"/>
+      <circle cx="960" cy="210" r="202"/>
+      <circle cx="960" cy="210" r="230"/>
+      <circle cx="960" cy="210" r="258"/>
+      <circle cx="960" cy="210" r="286"/>
+      <circle cx="960" cy="210" r="314"/>
+      <circle cx="960" cy="210" r="342"/>
+      <circle cx="960" cy="210" r="370"/>
+      <circle cx="960" cy="210" r="398"/>
+      <circle cx="960" cy="210" r="426"/>
+      <circle cx="960" cy="210" r="454"/>
+      <circle cx="960" cy="210" r="482"/>
+      <circle cx="960" cy="210" r="510"/>
+      <circle cx="960" cy="210" r="538"/>
+      <circle cx="960" cy="210" r="566"/>
+      <circle cx="960" cy="210" r="594"/>
+      <circle cx="960" cy="210" r="622"/>
+      <circle cx="960" cy="210" r="650"/>
+      <circle cx="960" cy="210" r="678"/>
+      <circle cx="960" cy="210" r="706"/>
+      <circle cx="960" cy="210" r="734"/>
+      <circle cx="960" cy="210" r="762"/>
+      <circle cx="960" cy="210" r="790"/>
+      <circle cx="960" cy="210" r="818"/>
+      <circle cx="960" cy="210" r="846"/>
+      <circle cx="960" cy="210" r="874"/>
+      <circle cx="960" cy="210" r="902"/>
+      <circle cx="960" cy="210" r="930"/>
+      <circle cx="960" cy="210" r="958"/>
+      <circle cx="960" cy="210" r="986"/>
+    </g>
+  </g>
+  <g clip-path="url(#tenavu-banner-dark-frame)">
+    <g stroke="#121212" stroke-width="4" stroke-linejoin="round">
+      <g transform="translate(270 98) scale(7)" stroke="none">
+        <path d="M11.5 5.75 V21.5 Q11.5 27.35 17.4 27.35 H18.6" fill="none" stroke="#55C2C9" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M7.5 13.2 H18" fill="none" stroke="#55C2C9" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="27.5" cy="9" r="2.8" fill="#FF7A45"/>
+      </g>
+    </g>
+    <g font-size="19" font-weight="700" fill="#121212" text-anchor="middle">
+      <g data-piece="headline" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" font-size="128" font-weight="700" letter-spacing="-1.28" fill="#F1EEE8" text-anchor="start">
+        <text x="520" y="255">tenavu</text>
+      </g>
+    </g>
+  </g>
+</svg>

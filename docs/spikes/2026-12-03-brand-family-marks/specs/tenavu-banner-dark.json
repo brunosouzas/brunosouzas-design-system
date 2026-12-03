@@ -1,0 +1,31 @@
+{
+  "id": "tenavu-banner-dark",
+  "title": "tenavu",
+  "description": "The tenavu mark beside the name tenavu.",
+  "format": "banner",
+  "background": "neutralDark",
+  "rings": {
+    "cx": 960,
+    "cy": 210
+  },
+  "pieces": [
+    {
+      "piece": "symbol",
+      "x": 270,
+      "y": 98,
+      "scale": 7,
+      "brand": "tenavu",
+      "surface": "dark"
+    },
+    {
+      "piece": "headline",
+      "x": 520,
+      "y": 255,
+      "size": 128,
+      "lines": [
+        "tenavu"
+      ],
+      "surface": "dark"
+    }
+  ]
+}
