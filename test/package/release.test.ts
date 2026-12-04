@@ -3,11 +3,17 @@
 // script with stub `npm` and `gh` on the PATH. Nothing here talks to npm or GitHub.
 import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { devNull, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
+// The temporary repositories take nothing from the machine: no global or system config
+// (commit.gpgsign=true failed every commit) and no inherited GIT_* variable (GIT_DIR, set
+// inside a hook, would point these commands at this repository). Processes started below inherit it.
+for (const name of Object.keys(process.env)) if (name.startsWith("GIT_")) delete process.env[name];
+process.env.GIT_CONFIG_GLOBAL = devNull;
+process.env.GIT_CONFIG_NOSYSTEM = "1";
 const folders: string[] = [];
 afterEach(() => {
   for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
